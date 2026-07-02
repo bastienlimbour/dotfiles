@@ -101,6 +101,9 @@
   "git.autofetch": true,
   "git.confirmSync": false,
   "git.decorations.enabled": false,
+  "git.ignoreRebaseWarning": true,
+  "git.autoRepositoryDetection": "subFolders",
+  "git.openRepositoryInParentFolders": "prompt",
   "gitlens.codeLens.enabled": false,
   "gitlens.currentLine.enabled": false,
   "gitlens.views.scm.grouped.views": {
@@ -109,7 +112,6 @@
   },
   "gitlens.graph.layout": "editor",
   "gitlens.rebaseEditor.ordering": "asc",
-  "git.ignoreRebaseWarning": true,
 
   // Performances
   "redhat.telemetry.enabled": false,
@@ -245,7 +247,7 @@
   "[markdown]": {
     "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
   },
-  "git.openRepositoryInParentFolders": "never",
+
   "editor.renderWhitespace": "none"
 
   // --- Unsorted ---
