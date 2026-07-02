@@ -12,9 +12,7 @@
     "prune": true,
     "reserved": 20000
   },
-  "instructions": [
-    "~/.agents/rules/AGENTS.md"
-  ],
+  "instructions": ["~/.agents/rules/AGENTS.md"],
   "plugin": [],
   "tools": {
     "question": false
@@ -23,15 +21,15 @@
     "question": "deny",
     "skill": {
       "*": "ask",
-      // "internal-*": "deny",
+      "commit-message": "allow"
     }
   },
   "agent": {
     "plan": {
-      "color": "warning",
+      "color": "warning"
     },
     "build": {
-      "color": "primary",
+      "color": "primary"
     },
     "ask": {
       "mode": "primary",
@@ -42,6 +40,16 @@
         "edit": "deny",
         "bash": "deny"
       }
-    },
+    }
+  },
+  "command": {
+    "commit-message": {
+      "description": "Generates git commit messages.",
+      "template": "Generate a git commit message. $ARGUMENTS",
+      "agent": "plan",
+      "subtask": false,
+      "model": "opencode-go/deepseek-v4-flash",
+      "variant": "medium"
+    }
   }
 }
