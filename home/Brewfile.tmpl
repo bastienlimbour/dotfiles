@@ -1,30 +1,16 @@
-# Configuration
+############# Configuration #############
+
 cask_args appdir: "/Applications"
 
-# Fonts
+############# Fonts #############
+
 cask "font-commit-mono-nerd-font"
 
-# Utilities (Apps)
-cask "aldente"
-cask "appcleaner"
-cask "imageoptim"
-cask "jordanbaird-ice"
-# cask "logi-options+" # TODO: Add back when it's fixed
-cask "mos"
-cask "nikitabobko/tap/aerospace", trusted: true
-cask "mediosz/tap/swipeaerospace", trusted: true
-cask "raycast"
+############# Brews (CLI) #############
 
-# Utilities (CLI)
-brew "chezmoi"
-brew "displayplacer"
-brew "imagemagick"
-brew "mas"
-
-# Shell tools (CLI)
+# Shell
 brew "bat"
 brew "eza"
-brew "ffmpeg"
 brew "fzf"
 brew "gnupg"
 brew "ripgrep"
@@ -38,34 +24,26 @@ brew "zsh-completions"
 brew "zsh-history-substring-search"
 brew "zsh-syntax-highlighting"
 
-# Dev tools (Apps)
-cask "bruno"
-cask "cursor"
-cask "devtoys"
-cask "iterm2"
-cask "opencode-desktop"
-cask "orbstack"
-cask "screaming-frog-seo-spider"
-cask "sublime-text"
-cask "tableplus"
-cask "xcodes-app"
+# Utilities
+brew "chezmoi"
+brew "displayplacer"
+brew "ffmpeg"
+brew "imagemagick"
+brew "mas"
 
-# Dev tools (CLI)
-brew "anomalyco/tap/opencode", trusted: true
+# Dev
+brew "anomalyco/tap/opencode-v2", trusted: true
 brew "gh"
 brew "git"
 brew "mise"
 
-# Mobile development (Apps)
-cask "android-studio"
-
-# Mobile development (CLI)
+# Mobile dev
 brew "cocoapods"
 brew "watchman"
 # brew "fastlane"
 
 {{ if .is_work_device }}
-# PHP development (CLI)
+# PHP dev
 brew "dnsmasq"
 brew "httpd"
 brew "imagemagick"
@@ -84,31 +62,70 @@ brew "shivammathur/php/php@8.2"
 brew "shivammathur/php/php@8.3"
 {{ end }}
 
-# Design tools (Apps)
+############# Casks (Apps) #############
+
+# Utilities
+cask "aldente"
+cask "appcleaner"
+cask "focusrite-control-2"
+cask "imageoptim"
+cask "jordanbaird-ice"
+# cask "logi-options+" # TODO: Add back when it's fixed
+cask "mos"
+cask "nikitabobko/tap/aerospace", trusted: true
+cask "mediosz/tap/swipeaerospace", trusted: true
+
+# AI tools
+cask "chatgpt"
+cask "codex"
+
+# Dev tools
+cask "bruno"
+cask "manaflow-ai/cmux/cmux", trusted: true
+cask "cursor"
+cask "devtoys"
+cask "iterm2"
+cask "opencode-desktop"
+cask "orbstack"
+cask "screaming-frog-seo-spider"
+cask "sublime-text"
+cask "tableplus"
+cask "xcodes-app"
+
+# Mobile dev
+cask "android-studio"
+cask "expo-orbit"
+
+# Design tools
 cask "canva"
 cask "figma"
+cask "open-design"
+cask "sf-symbols"
 
-# Web browsers (Apps)
+# Web browsers
 cask "brave-browser"
 cask "firefox"
 cask "google-chrome"
 cask "microsoft-edge"
 
-# Productivity tools (Apps)
+# Productivity tools
 cask "google-drive"
 cask "notion"
 cask "raindropio"
+cask "raycast"
+cask "superwhisper"
 cask "todoist-app"
 
-# Communication tools (Apps)
+# Communication tools
 cask "cameracontroller"
 cask "discord"
+cask "whatsapp"
 {{ if .is_work_device }}
 cask "mattermost"
 cask "microsoft-teams"
 {{ end }}
 
-# Media (Apps)
+# Media
 cask "spotify"
 cask "vlc"
 {{ if .is_personal_device }}
@@ -118,16 +135,21 @@ cask "plex"
 cask "transmission"
 {{ end }}
 
-# Mac App Store Applications
+############# Mac App Store Apps #############
+
 mas "Bitwarden", id: 1352778147
 mas "TestFlight", id: 899247664
+
 {{ if .is_personal_device }}
 mas "iMovie", id: 408981434
 mas "Zen IPTV", id: 6458223193
 {{ end }}
+
 {{ if .is_work_device }}
 mas "Wireguard", id: 1451685025
 {{ end }}
+
+############# VSCode / Cursor extensions #############
 
 # VSCode / Cursor extensions
 # vscode "anysphere.cpptools"
