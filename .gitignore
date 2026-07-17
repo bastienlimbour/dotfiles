@@ -1,4 +1,58 @@
+# Ignore editor and dependency noise anywhere in the tree.
 .DS_Store
 dot_DS_Store
-
 node_modules/
+
+# Machine-local material that must never reach the repository:
+# Secrets, keys, Git and SSH identities, signing principals, private keys, shell overrides.
+
+# Some patterns are globs because "chezmoi add" prefixes "private_" whenever it
+# decides a file needs restrictive permissions, so a path can exist in two
+# forms. Keep the create_ bootstraps and generic examples tracked, including
+# examples rendered from *.example.tmpl files.
+
+# Git local configurations and identities
+home/*dot_config/*git/config.local
+home/*dot_config/*git/private_config.local
+home/*dot_config/*git/*identities/*
+!home/*dot_config/*git/*identities/create_*
+!home/*dot_config/*git/*identities/*.example
+!home/*dot_config/*git/*identities/*.example.tmpl
+
+# Zsh local environment overrides
+home/*dot_config/*zsh/env.local.zsh
+home/*dot_config/*zsh/private_env.local.zsh
+
+# SSH private keys and known_hosts in chezmoi source state
+home/**/*dot_ssh/*config.d/*
+!home/**/*dot_ssh/*config.d/create_*
+!home/**/*dot_ssh/*config.d/*.example
+!home/**/*dot_ssh/*config.d/*.example.tmpl
+home/**/*dot_ssh/id_*
+home/**/*dot_ssh/private_id_*
+home/**/*dot_ssh/known_hosts*
+home/**/*dot_ssh/private_known_hosts*
+home/**/*dot_ssh/allowed_signers
+home/**/*dot_ssh/private_allowed_signers
+home/**/*dot_ssh/public/
+home/**/*dot_ssh/private_public/
+
+# Runtime AI agent sessions, histories, and logs
+home/**/*dot_codex/sessions/
+home/**/*dot_codex/log/
+home/**/*dot_claude/history/
+home/**/*dot_claude/logs/
+
+# Secrets, keys, decrypted artifacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.pub
+*.decrypted
+
+# Scan reports
+gitleaks-report*.json
