@@ -1,5 +1,54 @@
-# Ignored by chezmoi + git
-.DS_Store
-node_modules/
+{{ if ne .chezmoi.os "darwin" -}}
+# ---------------------------------------------------------------------------
+# macOS-only targets.
+# Ignored by chezmoi on other systems; still kept in git as the macOS source of
+# truth so a macOS machine can restore them.
+# ---------------------------------------------------------------------------
 
-# Ignored by chezmoi, but stored on git
+# macOS application support and preferences
+Library/**
+
+# Homebrew package list (macOS only; Linux relies on mise)
+Brewfile
+
+# macOS-only GUI tools
+.config/aerospace/**
+.config/cmux/**
+.config/raycast/**
+.config/stats/**
+
+# Dev scripts built on macOS tooling (brew, sphp, sips, ...)
+Dev/Scripts/brew-diff.sh
+Dev/Scripts/list-network-interfaces.sh
+Dev/Scripts/optimize-roms-images.sh
+Dev/Scripts/start-php-services.sh
+Dev/Scripts/stop-php-services.sh
+
+{{ end -}}
+# ---------------------------------------------------------------------------
+# Machine-local identity material.
+#
+# Chezmoi tracks the create_ bootstraps (config.local, identities/personal,
+# config.d/github-personal.conf, allowed_signers, zsh/env.local.zsh) but never overwrites
+# the files they generated, so local edits survive every apply. Their contents
+# must not reach git: that is enforced in .gitignore, not here, because an
+# ignored target is not managed at all and create_ would never run. See also
+# the "Git and SSH identities with Bitwarden" section of the README.
+#
+# The identity directories are managed with private_ attributes, so chezmoi
+# gives them mode 700 on the target. That is what keeps organization slugs and
+# personal identities unreadable by other local accounts.
+#
+# The public-key directory is a different case: it is never managed by chezmoi,
+# so it is ignored here too.
+# ---------------------------------------------------------------------------
+.ssh/public/**
+.ssh/**/*.pub
+.ssh/*.pub
+.ssh/id_*
+.ssh/known_hosts*
+
+.codex/sessions/**
+.codex/log/**
+.claude/history/**
+.claude/logs/**
