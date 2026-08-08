@@ -1,49 +1,61 @@
-############# Configuration #############
+###########################################
+#              Configuration              #
+###########################################
 
 cask_args appdir: "/Applications"
 
-############# Fonts #############
+###########################################
+#                  Brews                  #
+###########################################
 
-cask "font-commit-mono-nerd-font"
-
-############# Brews (CLI) #############
-
-# Shell
-brew "bat"
-brew "eza"
-brew "fzf"
-brew "gnupg"
-brew "ripgrep"
-brew "rlwrap"
-brew "unar"
-brew "wget"
-
-# Zsh plugins
+# Shell plugins
 brew "powerlevel10k"
 brew "zsh-completions"
 brew "zsh-history-substring-search"
 brew "zsh-syntax-highlighting"
 
-# Utilities
-brew "chezmoi"
+# Shell utilities
+brew "bat"
+brew "eza"
+brew "fd"
+brew "fzf"
+brew "jq"
+brew "ripgrep"
+brew "rlwrap"
+brew "wget"
+brew "xh"
+brew "yq"
+brew "zoxide"
+
+# CLI tools
+brew "age"
+brew "btop"
 brew "displayplacer"
 brew "ffmpeg"
+brew "gnupg"
 brew "imagemagick"
 brew "mas"
+brew "ouch"
+brew "sevenzip"
+brew "tealdeer"
+brew "wimlib"
 
-# Dev
+# CLI dev tools
 brew "anomalyco/tap/opencode-v2", trusted: true
+brew "chezmoi"
 brew "gh"
 brew "git"
+brew "gitleaks"
+brew "lazydocker"
+brew "lazygit"
 brew "mise"
 
-# Mobile dev
+# CLI mobile dev tools
 brew "cocoapods"
 brew "watchman"
-# brew "fastlane"
 
-{{ if .is_work_device }}
-# PHP dev
+# PHP / Apache web stack
+{{ if get . "install_php_stack" | default false }}
 brew "dnsmasq"
 brew "httpd"
 brew "imagemagick"
@@ -62,115 +74,146 @@ brew "shivammathur/php/php@8.2"
 brew "shivammathur/php/php@8.3"
 {{ end }}
 
-############# Casks (Apps) #############
+###########################################
+#                  Casks                  #
+###########################################
 
-# Utilities
+# Fonts
+cask "font-commit-mono-nerd-font"
+cask "font-jetbrains-mono-nerd-font"
+
+# System utilities apps
 cask "aldente"
 cask "appcleaner"
 cask "focusrite-control-2"
-cask "imageoptim"
-cask "jordanbaird-ice"
 # cask "logi-options+" # TODO: Add back when it's fixed
 cask "mos"
-cask "nikitabobko/tap/aerospace", trusted: true
-cask "mediosz/tap/swipeaerospace", trusted: true
+cask "thaw@beta"
 
-# AI tools
+# Productivity apps
+cask "anomalyco/tap/hex", trusted: true
+cask "mediosz/tap/swipeaerospace", trusted: true
+cask "nikitabobko/tap/aerospace", trusted: true
+cask "raycast"
+cask "todoist-app"
+
+# AI apps
 cask "chatgpt"
 cask "codex"
-
-# Dev tools
-cask "bruno"
-cask "manaflow-ai/cmux/cmux", trusted: true
-cask "cursor"
-cask "devtoys"
-cask "iterm2"
+cask "copilot-cli"
 cask "opencode-desktop"
+cask "t3-code"
+
+# Dev apps
+cask "bruno"
+cask "ghostty"
+cask "herdr-app"
 cask "orbstack"
 cask "screaming-frog-seo-spider"
 cask "sublime-text"
 cask "tableplus"
+cask "visual-studio-code"
 cask "xcodes-app"
+cask "zed"
 
-# Mobile dev
+# Mobile dev apps
 cask "android-studio"
 cask "expo-orbit"
 
-# Design tools
+# Design apps
 cask "canva"
 cask "figma"
 cask "open-design"
 cask "sf-symbols"
 
-# Web browsers
+# Web browsers apps
 cask "brave-browser"
 cask "firefox"
 cask "google-chrome"
+cask "helium-browser"
 cask "microsoft-edge"
 
-# Productivity tools
+# Doc apps
 cask "google-drive"
 cask "notion"
+cask "obsidian"
 cask "raindropio"
-cask "raycast"
-cask "superwhisper"
-cask "todoist-app"
 
-# Communication tools
+# Communication apps
 cask "cameracontroller"
 cask "discord"
 cask "whatsapp"
-{{ if .is_work_device }}
+
+# Media apps
+cask "spotify"
+cask "vlc"
+
+{{ if get . "install_media_apps" | default false }}
+brew "bandcamp-dl"
+cask "iptvnator"
+cask "qgis"
+cask "transmission"
+{{ end }}
+
+# Gaming / Retro gaming
+{{ if get . "install_gaming_apps" | default false }}
+cask "es-de"
+cask "retroarch-metal"
+cask "syncthing-app"
+{{ end }}
+
+# Corporate tools
+{{ if get . "install_corporate_apps" | default false }}
 cask "mattermost"
 cask "microsoft-teams"
 {{ end }}
 
-# Media
-cask "spotify"
-cask "vlc"
-{{ if .is_personal_device }}
-brew "bandcamp-dl"
-# cask "iptvnator"
-cask "plex"
-cask "transmission"
-{{ end }}
-
-############# Mac App Store Apps #############
+###########################################
+#            Mac App Store apps           #
+###########################################
 
 mas "Bitwarden", id: 1352778147
 mas "TestFlight", id: 899247664
 
-{{ if .is_personal_device }}
+{{ if get . "install_media_apps" | default false }}
 mas "iMovie", id: 408981434
 mas "Zen IPTV", id: 6458223193
 {{ end }}
 
-{{ if .is_work_device }}
+{{ if get . "install_corporate_apps" | default false }}
 mas "Wireguard", id: 1451685025
 {{ end }}
 
-############# VSCode / Cursor extensions #############
+###########################################
+#            VSCode extensions            #
+###########################################
 
-# VSCode / Cursor extensions
-# vscode "anysphere.cpptools"
-# vscode "EditorConfig.EditorConfig"
-# vscode "usernamehw.errorlens"
-# vscode "dbaeumer.vscode-eslint"
-# vscode "tamasfe.even-better-toml"
-# vscode "GitHub.github-vscode-theme"
-# vscode "eamodio.gitlens"
-# vscode "ritwickdey.LiveServer"
-# vscode "PKief.material-icon-theme"
-# vscode "esbenp.prettier-vscode"
-# vscode "yoavbls.pretty-ts-errors"
-# vscode "alefragnani.project-manager"
-# vscode "anysphere.cursorpyright"
-# vscode "ms-python.python"
-# vscode "ms-python.debugpy"
-# vscode "anysphere.remote-ssh"
-# vscode "charliermarsh.ruff"
-# vscode "bradlc.vscode-tailwindcss"
-# vscode "meganrogge.template-string-converter"
-# vscode "Gruntfuggly.todo-tree"
-# vscode "pflannery.vscode-versionlens"
-# vscode "redhat.vscode-yaml"
+vscode "alefragnani.project-manager"
+vscode "bradlc.vscode-tailwindcss"
+vscode "charliermarsh.ruff"
+vscode "davidanson.vscode-markdownlint"
+vscode "dbaeumer.vscode-eslint"
+vscode "eamodio.gitlens"
+vscode "editorconfig.editorconfig"
+vscode "esbenp.prettier-vscode"
+vscode "gruntfuggly.todo-tree"
+vscode "meganrogge.template-string-converter"
+vscode "ms-azuretools.vscode-containers"
+vscode "ms-python.debugpy"
+vscode "ms-python.python"
+vscode "ms-python.vscode-pylance"
+vscode "ms-python.vscode-python-envs"
+vscode "ms-vscode-remote.remote-ssh-edit"
+vscode "ms-vscode-remote.remote-ssh"
+vscode "ms-vscode.cpptools"
+vscode "ms-vscode.live-server"
+vscode "ms-vscode.remote-explorer"
+vscode "oxc.oxc-vscode"
+vscode "pflannery.vscode-versionlens"
+vscode "pkief.material-icon-theme"
+vscode "redhat.vscode-xml"
+vscode "redhat.vscode-yaml"
+vscode "tamasfe.even-better-toml"
+vscode "usernamehw.errorlens"
+vscode "yoavbls.pretty-ts-errors"
+vscode "zhuangtongfa.material-theme"
