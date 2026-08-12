@@ -1,0 +1,14 @@
+{{- $personal_email := get . "personal_email" | default "" -}}
+{{- $personal_full_name := get . "personal_full_name" | default "" -}}
+{{- if $personal_email -}}
+[user]
+    name = {{ $personal_full_name | quote }}
+    email = {{ $personal_email | quote }}
+    signingkey = ~/.ssh/public/github-personal-signing.pub
+{{- else -}}
+# Uncomment and fill in these settings to enable a personal Git identity.
+# [user]
+#     name = Your Name
+#     email = you@personal.example
+#     signingkey = ~/.ssh/public/github-personal-signing.pub
+{{- end }}

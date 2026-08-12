@@ -1,0 +1,17 @@
+{{- $agent := get . "ssh_agent" | default "none" -}}
+{{- $socket := get . "ssh_agent_socket" | default "" -}}
+{{- if and (has $agent (list "bitwarden" "1password" "custom")) (isAbs $socket) -}}
+    {{- $socket -}}
+{{- else if eq $agent "bitwarden" -}}
+    {{- if eq .chezmoi.os "darwin" -}}
+        {{- printf "%s/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock" .chezmoi.homeDir -}}
+    {{- else -}}
+        {{- printf "%s/.bitwarden-ssh-agent.sock" .chezmoi.homeDir -}}
+    {{- end -}}
+{{- else if eq $agent "1password" -}}
+    {{- if eq .chezmoi.os "darwin" -}}
+        {{- printf "%s/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" .chezmoi.homeDir -}}
+    {{- else -}}
+        {{- printf "%s/.1password/agent.sock" .chezmoi.homeDir -}}
+    {{- end -}}
+{{- end -}}

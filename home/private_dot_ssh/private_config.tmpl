@@ -1,0 +1,16 @@
+{{- if eq .chezmoi.os "darwin" -}}
+# OrbStack managed configuration : 'orb' SSH host for Linux machines
+# Keep at the top of the ssh_config file (before any Host blocks)
+Include ~/.orbstack/ssh/config
+
+{{ end -}}
+# Machine-local SSH destinations and identities
+Include ~/.ssh/config.d/*.conf
+
+# Global defaults
+Host *
+    IgnoreUnknown UseKeychain
+    UseKeychain no
+    AddKeysToAgent no
+    ForwardAgent no
+    IdentityAgent none

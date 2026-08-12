@@ -1,80 +1,128 @@
+{{- /* ============================================================ */ -}}
+{{- /* Two independent axes                                         */ -}}
+{{- /* ============================================================ */ -}}
+{{- /* Identity: driven by data presence, not by a boolean.          */ -}}
+{{- /* Capability: what this machine can do (SSH agent, signing).    */ -}}
+{{- /* Packages: one boolean per bundle, named as what it installs.  */ -}}
+{{- /*                                                              */ -}}
+{{- /* Naming rule: "install_*" gates installation, "use_*" gates a  */ -}}
+{{- /* capability. Never name a flag after the human who uses it.    */ -}}
+{{- /*                                                              */ -}}
+{{- /* Every prompt*Once call below takes an existing value from     */ -}}
+{{- /* ~/.config/chezmoi/chezmoi.toml when present, so manual edits  */ -}}
+{{- /* survive the next "chezmoi init".                              */ -}}
+
+{{- $interactive := stdinIsATTY -}}
+
+{{- /* ============================================================ */ -}}
+{{- /* Git identity (data, not a flag)                              */ -}}
+{{- /* ============================================================ */ -}}
+{{- /* An empty personal_email means "this machine has no personal   */ -}}
+{{- /* identity": the identity file is created with placeholders.    */ -}}
+
+{{- $personal_email := get . "personal_email" | default "" -}}
+{{- $personal_full_name := get . "personal_full_name" | default "" -}}
+
+{{- if $interactive -}}
+    {{- $personal_email = promptStringOnce . "personal_email" "What is your personal Git email address? (leave empty for no personal identity)" "" -}}
+    {{- if $personal_email -}}
+        {{- $personal_full_name = promptStringOnce . "personal_full_name" "What name should appear on your personal Git commits?" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* ============================================================ */ -}}
+{{- /* Capability: SSH agent                                        */ -}}
+{{- /* ============================================================ */ -}}
+{{- /* Gates how SSH finds a private key: IdentityAgent and          */ -}}
+{{- /* SSH_AUTH_SOCK. Nothing else depends on it.                    */ -}}
+
+{{- $ssh_agent := get . "ssh_agent" | default "none" -}}
+{{- $ssh_agent_socket := "" -}}
+{{- if hasKey . "ssh_agent" -}}
+    {{- $ssh_agent_socket = get . "ssh_agent_socket" | default "" -}}
+{{- end -}}
+{{- if $interactive -}}
+    {{- $ssh_agent = promptChoiceOnce . "ssh_agent" "Which SSH agent should this machine use for authentication?" (list "none" "bitwarden" "1password" "session" "custom") $ssh_agent -}}
+    {{- if and (eq $ssh_agent "custom") (not (isAbs $ssh_agent_socket)) -}}
+        {{- $ssh_agent_socket = promptString "What is the absolute path to the SSH agent socket?" -}}
+        {{- if not (isAbs $ssh_agent_socket) -}}
+            {{- fail "The SSH agent socket must be an absolute path." -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* ============================================================ */ -}}
+{{- /* Capability: commit and tag signing                           */ -}}
+{{- /* ============================================================ */ -}}
+{{- /* Independent from the agent on purpose. Git signs with SSH    */ -}}
+{{- /* using user.signingkey:                                     */ -}}
+{{- /*   - a .pub file means the private key must be reachable     */ -}}
+{{- /*     through an agent (Bitwarden, ssh-agent, hardware key)   */ -}}
+{{- /*   - a private key file means the file itself is used        */ -}}
+{{- /* Signing is an explicit choice, including with a local key. */ -}}
+
+{{- $enable_git_signing := get . "enable_git_signing" | default false -}}
+{{- if $interactive -}}
+    {{- $enable_git_signing = promptBoolOnce . "enable_git_signing" "Should Git commits and tags be signed with SSH? (requires a private key, in an agent or on disk)" $enable_git_signing -}}
+{{- end -}}
+
+{{- /* ============================================================ */ -}}
+{{- /* Packages: one boolean per bundle                             */ -}}
+{{- /* ============================================================ */ -}}
+{{- /* Each flag answers exactly one question and gates a single     */ -}}
+{{- /* block. Adding an app means picking a bundle, not inventing a  */ -}}
+{{- /* new profile.                                                  */ -}}
+
+{{- $install_php_stack := get . "install_php_stack" | default false -}}
+{{- $install_corporate_apps := get . "install_corporate_apps" | default false -}}
+{{- $install_media_apps := get . "install_media_apps" | default false -}}
+
+{{- if $interactive -}}
+    {{- $install_php_stack = promptBoolOnce . "install_php_stack" "Should this machine host a local PHP web stack (Apache, MariaDB, several PHP versions)?" $install_php_stack -}}
+    {{- $install_corporate_apps = promptBoolOnce . "install_corporate_apps" "Should this machine install your employer tooling (Mattermost, Teams, Wireguard)?" $install_corporate_apps -}}
+    {{- $install_media_apps = promptBoolOnce . "install_media_apps" "Should this machine install your personal media apps (Plex, Transmission, iMovie)?" $install_media_apps -}}
+{{- end -}}
+
+{{- /* ============================================================ */ -}}
+{{- /* Generated configuration                                      */ -}}
+{{- /* ============================================================ */ -}}
+
+# Generated by chezmoi from .chezmoi.toml.tmpl.
+# Machine-specific data is stored locally in this file.
+# Edit the [data] values freely; "chezmoi init" preserves saved choices.
+
 [merge]
 command = "bash"
 args = [
-  "-c",
-  'cp {{ `"{{ .Target }}"` }} {{ `"{{ .Target }}"` }}.base && cursor --wait --new-window --merge {{ `"{{ .Destination }}"` }} {{ `"{{ .Target }}"` }} {{ `"{{ .Target }}"` }}.base {{ `"{{ .Source }}"` }}',
+    "-c",
+    'cp "$1" "$1.base" && code --wait --new-window --merge "$2" "$1" "$1.base" "$3"',
+    "chezmoi-merge",
+    "{{ `{{ .Target }}` }}",
+    "{{ `{{ .Destination }}` }}",
+    "{{ `{{ .Source }}` }}",
 ]
 
-{{ "" }}
-{{/* boolean feature flags */}}
-{{- $is_ephemeral_device := false -}} {{- /* true if this machine is ephemeral, e.g. a cloud or VM instance */}}
-{{- $is_headless_device := false -}} {{- /* true if this machine does not have a screen and keyboard */}}
-{{- $is_personal_device := false -}} {{- /* true if this machine should have personal secrets */}}
-{{- $is_work_device := false -}} {{- /* true if this machine is a work machine */}}
-
-{{- $os_id := .chezmoi.os -}}
-{{- if (and (eq .chezmoi.os "linux") (hasKey .chezmoi.osRelease "id")) -}}
-{{-   $os_id = printf "%s-%s" .chezmoi.os .chezmoi.osRelease.id -}}
-{{- end -}}
-
-{{/* work around unreliable hostname on darwin */}}
-{{- $hostname := .chezmoi.hostname -}}
-{{- if eq .chezmoi.os "darwin" -}}
-{{-   $hostname = output "scutil" "--get" "LocalHostName" | trim -}}
-{{- end -}}
-
-{{/* detect GitHub codespaces, VSCode remote containers, Docker containers, Multipass VMs, and Vagrant boxes */}}
-{{- if or (env "CODESPACES") (env "REMOTE_CONTAINERS_IPC") (eq .chezmoi.username "root" "ubuntu" "vagrant" "vscode" "cursor") -}}
-{{-   $is_ephemeral_device = true -}}
-{{-   $is_headless_device = true -}}
-{{- end -}}
-
-{{- if contains $hostname "personal" -}}
-{{-   $is_personal_device = true -}}
-{{- else if contains $hostname "work" -}}
-{{-   $is_work_device = true -}}
-{{- end -}}
-
-{{- if stdinIsATTY -}}
-{{-   if $is_ephemeral_device -}}
-{{-     $is_ephemeral_device = promptBoolOnce . "is_ephemeral_device" "It looks like you are running in an ephemeral environment (e.g. a cloud or VM instance). Is this correct?" -}}
-{{-   else -}}
-{{-     $is_ephemeral_device = promptBoolOnce . "is_ephemeral_device" "Are you running in an ephemeral environment? (e.g. a cloud or VM instance)" -}}
-{{-   end -}}
-{{-   if $is_headless_device -}}
-{{-     $is_headless_device = promptBoolOnce . "is_headless_device" "It looks like you are running in a headless environment (no screen and keyboard, only ssh or terminal). Is this correct?" -}}
-{{-   else -}}
-{{-     $is_headless_device = promptBoolOnce . "is_headless_device" "Are you running in a headless environment? (no screen and keyboard, only ssh or terminal)" -}}
-{{-   end -}}
-{{-   if $is_personal_device -}}
-{{-     $is_personal_device = promptBoolOnce . "is_personal_device" "It looks like you are running on a personal machine. Is this correct?" -}}
-{{-   else -}}
-{{-     $is_personal_device = promptBoolOnce . "is_personal_device" "Are you running on a personal machine?" -}}
-{{-   end -}}
-{{-   if $is_work_device -}}
-{{-     $is_work_device = promptBoolOnce . "is_work_device" "It looks like you are running on a work machine. Is this correct?" -}}
-{{-   else -}}
-{{-     $is_work_device = promptBoolOnce . "is_work_device" "Are you running on a work machine?" -}}
-{{-   end -}}
-{{- else -}}
-{{-   $is_ephemeral_device = true -}}
-{{-   $is_headless_device = true -}}
-{{-   $is_personal_device = false -}}
-{{-   $is_work_device = false -}}
-{{- end -}}
-
-{{- $full_name := promptStringOnce . "full_name" "What is your full name (for git config)?" -}}
-{{- $personal_email := promptStringOnce . "personal_email" "What is your personal email (for git config)?" -}}
-{{- $work_email := promptStringOnce . "work_email" "What is your work email (for git config)?" -}}
-{{ "" }}
+[[textconv]]
+pattern = "**/*.plist"
+command = "plutil"
+args = ["-convert", "xml1", "-o", "-", "-"]
 
 [data]
-    is_ephemeral_device = {{ $is_ephemeral_device }}
-    is_headless_device = {{ $is_headless_device }}
-    is_personal_device = {{ $is_personal_device }}
-    is_work_device = {{ $is_work_device }}
-    os_id = {{ $os_id | quote }}
-    hostname = {{ $hostname | quote }}
-    full_name = {{ $full_name | quote }}
-    personal_email = {{ $personal_email | quote }}
-    work_email = {{ $work_email | quote }}
+
+# Identity. Empty personal_email means no personal identity on this machine.
+personal_full_name = {{ $personal_full_name | quote }}
+personal_email = {{ $personal_email | quote }}
+
+# Capability
+ssh_agent = {{ $ssh_agent | quote }}
+# Absolute socket override for bitwarden or 1password. Required for custom.
+ssh_agent_socket = {{ $ssh_agent_socket | quote }}
+enable_git_signing = {{ $enable_git_signing }}
+
+# Package bundles
+install_php_stack = {{ $install_php_stack }}
+install_corporate_apps = {{ $install_corporate_apps }}
+install_media_apps = {{ $install_media_apps }}
+
+[add]
+    secrets = "error"

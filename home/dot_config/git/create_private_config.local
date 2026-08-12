@@ -1,0 +1,18 @@
+# Machine-local Git identities. Created once by chezmoi; edit freely afterward.
+
+# Personal identity (fallback for repos outside any organization path).
+# Replace by includeIf if you need to conditionally include the personal identity.
+[include]
+    path = identities/personal
+
+# Organization identities
+# One includeIf + url pair per organization (repeat as needed).
+# Replace ORG_SLUG and GITHUB_ORG. The trailing slash in gitdir is required.
+
+# Org Name
+; [includeIf "gitdir:~/Dev/Projects/ORG_SLUG/"]
+;     path = identities/ORG_SLUG
+
+; [url "git@github-ORG_SLUG:GITHUB_ORG/"]
+;     insteadOf = git@github.com:GITHUB_ORG/
+;     insteadOf = ssh://git@github.com/GITHUB_ORG/

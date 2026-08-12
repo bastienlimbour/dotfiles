@@ -1,0 +1,7 @@
+# Copy to github-ORG_SLUG.conf for a separate account on gitHub.com or a GitHub Enterprise instance.
+# Replace ORG_SLUG and add the public authentication key to the corresponding GitHub account.
+Host github-ORG_SLUG
+    HostName github.com
+    # HostName github.ORG_DOMAIN.com
+    User git
+{{- template "ssh_authentication.tmpl" (dict "settings" . "keyName" "github-ORG_SLUG") -}}

@@ -1,0 +1,10 @@
+{{- $agent := get .settings "ssh_agent" | default "none" -}}
+{{- $agentSocket := includeTemplate "ssh_agent_socket.tmpl" .settings -}}
+{{- if or $agentSocket (eq $agent "session") }}
+    IdentityAgent {{ $agentSocket | replace "%" "%%" | default "SSH_AUTH_SOCK" | quote }}
+    IdentityFile ~/.ssh/public/{{ .keyName }}.pub
+{{- else }}
+    IdentityFile ~/.ssh/id_{{ .keyName }}
+{{- end }}
+    IdentitiesOnly yes
+    PreferredAuthentications publickey

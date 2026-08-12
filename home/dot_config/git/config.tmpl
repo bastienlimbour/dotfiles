@@ -1,12 +1,31 @@
 [user]
-	name = {{ .full_name }}
-	email = {{ .personal_email }}
+    useConfigOnly = true
+
+[gpg]
+    format = ssh
+
+[gpg "ssh"]
+    allowedSignersFile = ~/.ssh/allowed_signers
+
+[commit]
+    gpgsign = {{ get . "enable_git_signing" | default false }}
+
+[tag]
+    gpgsign = {{ get . "enable_git_signing" | default false }}
+
 [core]
-  editor = cursor --wait
-  ignorecase = false
+    excludesFile = ~/.config/git/ignore
+    hooksPath = ~/.config/git/hooks
+
 [init]
-	defaultBranch = main
+    defaultBranch = main
+
 [pull]
-  rebase = true
-[includeIf "gitdir:~/Dev/Projects/Work/"]
-  path = ~/.config/git/config.work
+    rebase = true
+
+[fetch]
+    prune = true
+
+# Identities and GitHub URL routing (machine-local; edit config.local).
+[include]
+    path = config.local

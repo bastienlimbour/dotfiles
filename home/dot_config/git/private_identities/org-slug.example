@@ -1,0 +1,4 @@
+[user]
+    name = Your Name
+    email = you@org.example
+    signingkey = ~/.ssh/public/github-ORG_SLUG-signing.pub

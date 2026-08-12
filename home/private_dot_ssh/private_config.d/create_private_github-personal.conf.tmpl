@@ -1,0 +1,4 @@
+Host github.com github-personal
+    HostName github.com
+    User git
+{{- template "ssh_authentication.tmpl" (dict "settings" . "keyName" "github-personal") -}}

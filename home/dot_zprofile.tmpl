@@ -1,0 +1,16 @@
+# Login shells only. Runs after .zshenv and before .zshrc.
+# Load login-only integrations such as OrbStack, then the shared environment.
+
+{{ if eq .chezmoi.os "darwin" -}}
+# On macOS, /etc/zprofile has already run path_helper at this point.
+
+# OrbStack command-line tools
+if [[ -r "$HOME/.orbstack/shell/init.zsh" ]]; then
+  source "$HOME/.orbstack/shell/init.zsh"
+fi
+
+# /etc/zprofile has already run path_helper.
+if [[ -r "$HOME/.config/zsh/env.zsh" ]]; then
+  source "$HOME/.config/zsh/env.zsh"
+fi
+{{ end -}}

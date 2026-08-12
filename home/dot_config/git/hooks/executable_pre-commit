@@ -1,0 +1,39 @@
+#!/bin/sh
+# Global Git pre-commit hook managed by chezmoi (~/.config/git/hooks/pre-commit).
+# Scans staged changes with gitleaks, then chains to the repository's local
+# hooks/pre-commit if present.
+#
+# Note: Repositories using Husky/Lefthook override core.hooksPath locally, so
+# this global hook will not run there.
+
+set -eu
+
+if [ "${CHEZMOI_GLOBAL_PRE_COMMIT_ACTIVE:-}" = "1" ]; then
+  exit 0
+fi
+export CHEZMOI_GLOBAL_PRE_COMMIT_ACTIVE=1
+
+# Ensure Homebrew binaries are discoverable from GUI Git clients (e.g. Cursor).
+export PATH="/opt/homebrew/bin:/usr/local/bin${PATH:+:$PATH}"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed; refusing to commit." >&2
+  echo "Install it on macOS with 'brew install gitleaks' (or via your package manager on Linux)." >&2
+  exit 1
+fi
+
+gitleaks git --staged --redact
+
+self_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+self_path="${self_dir}/$(basename -- "$0")"
+
+# Resolve the repository's hooks independently of core.hooksPath.
+git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+local_hook="$git_common_dir/hooks/pre-commit"
+if [ -f "$local_hook" ] && [ -x "$local_hook" ]; then
+  local_dir="$(CDPATH= cd -- "$(dirname -- "$local_hook")" && pwd -P)"
+  local_path="${local_dir}/$(basename -- "$local_hook")"
+  if [ "$local_path" != "$self_path" ]; then
+    exec "$local_hook" "$@"
+  fi
+fi

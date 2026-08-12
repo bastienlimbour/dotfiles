@@ -1,7 +1,11 @@
-# -------- XDG Variables --------
+# For every zsh invocation including scripts. Runs in first place.
+# Keep this as a small, silent loader for env.zsh.
 
-{{ template "zsh_env_xdg.tmpl" . }}
+{{ if eq .chezmoi.os "darwin" -}}
+# Defer loading env.zsh to .zprofile for macOS login shells, to ensure that path_helper has already run.
+[[ -o login ]] && return 0
+{{ end -}}
 
-# -------- Custom variables --------
-
-{{ template "zsh_env_custom.tmpl" . }}
+if [[ -r "$HOME/.config/zsh/env.zsh" ]]; then
+  source "$HOME/.config/zsh/env.zsh"
+fi

@@ -1,9 +1,11 @@
 # Mac
+
 .DS_Store
 .AppleDouble
 .LSOverride
 
 # Files that might appear in the root of a volume
+
 .DocumentRevisions-V100
 .fseventsd
 .Spotlight-V100
@@ -13,6 +15,7 @@
 .com.apple.timemachine.donotpresent
 
 # Directories potentially created on remote AFP share
+
 .AppleDB
 .AppleDesktop
 Network Trash Folder
@@ -20,22 +23,46 @@ Temporary Items
 .apdisk
 
 # Icon (must end with two \r)
+
 Icon
 
-
 # Thumbnails
+
 .\_\*
 ._*
 
 # Windows
+
 Thumbs.db
 
 # WebStorm
+
 .idea/
 
 # Node
+
 node_modules/
 npm-debug.log
 
 # Mise en place
+
 mise.local.toml
+
+# Secrets & Certificates
+
+.env
+.env.local
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# Secret scanning
+
+.gitleaksignore
+gitleaks-report*.json

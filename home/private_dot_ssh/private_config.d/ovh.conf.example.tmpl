@@ -1,0 +1,11 @@
+# Copy to ovh.conf and replace the example IP addresses.
+Host vps-private-01
+    HostName 192.0.2.11
+
+Host vps-public-01
+    HostName 192.0.2.10
+
+# List the VPS aliases that share this login and public authentication key.
+Host vps-private-01 vps-public-01
+    User debian
+{{- template "ssh_authentication.tmpl" (dict "settings" . "keyName" "ovh-admin") -}}

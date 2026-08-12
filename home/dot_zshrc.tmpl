@@ -1,183 +1,209 @@
-# ---- Optional zsh startup profiling ----
+# Interactive shells only. The shared environment is loaded first.
+# Put aliases, history, completions, prompts and interactive tool hooks here.
+# Keep the environment check and optional profiling before the instant prompt.
 
+# -------- Startup --------
+
+# Skip interactive setup if the shared environment file is unavailable.
+[[ -r "$HOME/.config/zsh/env.zsh" ]] || return 0
+
+# Zsh profiling (active when ZSH_PROFILE is set)
 if [[ -n "${ZSH_PROFILE:-}" ]]; then
   zmodload zsh/zprof
 fi
 
-# -------- Pre-Initialization --------
-
-# Powerlevel10k instant prompt (must be at the top) (only if not running in Cursor Agent)
-if [[ -z "$CURSOR_AGENT" ]]; then
-  [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]] && source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+# Powerlevel10k instant prompt (terminal only, near the top)
+if [[ -t 0 && -z "$CURSOR_AGENT" ]]; then
+  p10k_instant_prompt="${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+  if [[ -r "$p10k_instant_prompt" ]]; then
+    source "$p10k_instant_prompt"
+  fi
+  unset p10k_instant_prompt
 fi
 
-# -------- XDG variables --------
-
-{{ template "zsh_env_xdg.tmpl" . }}
-
-# -------- Custom variables --------
-
-{{ template "zsh_env_custom.tmpl" . }}
-
-export HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-$(brew --prefix 2>/dev/null)}"
-export DOTFILES="$(chezmoi source-path 2>/dev/null || echo "$HOME/.local/share/chezmoi")"
-export DOTAGENTS="$HOME/.agents"
-
-# -------- Tools configurations & Paths --------
-
-# Android SDK
-export ANDROID_HOME=$HOME/Library/Android/sdk
-export PATH=$PATH:$ANDROID_HOME/emulator
-export PATH=$PATH:$ANDROID_HOME/platform-tools
-
-# Homebrew
-export HOMEBREW_NO_ANALYTICS=1
-export HOMEBREW_INSTALL_BADGE="✓"
-export PATH="$HOMEBREW_PREFIX/bin:$PATH"
-export PATH="$HOMEBREW_PREFIX/sbin:$PATH"
-
-# Mise
-export MISE_NODE_COREPACK=true
-
-# SQLite
-export SQLITE_HISTORY="$XDG_STATE_HOME/sqlite_history"
-
-# Custom scripts path
-export PATH="$SCRIPTS:$PATH"
-
-# -------- Global Configuration --------
-
-# Locale
-export LANG="en_US.UTF-8"
+# -------- Interactive preferences --------
 
 # Editor
 if [[ -n "$SSH_CONNECTION" ]]; then
   export EDITOR="nano"
+  export EDITOR_NEW_WINDOW="nano"
 else
-  export EDITOR="cursor --wait"
+  export EDITOR="code --wait"
+  export EDITOR_NEW_WINDOW="code --new-window --wait"
 fi
 
-opencode() {
-  EDITOR="subl --new-window --wait" command opencode "$@"
-}
+# SQLite
+export SQLITE_HISTORY="$XDG_STATE_HOME/sqlite_history"
 
-# -------- Shell (Zsh) configuration --------
-
-# Create directories if they don't exist
+# Prepare directories for history and completions.
 mkdir -p "$XDG_STATE_HOME/zsh" "$XDG_CACHE_HOME/zsh" "$XDG_DATA_HOME/zsh/completions"
 
-# Powerlevel10k theme (only if not running in Cursor Agent)
-if [[ -z "$CURSOR_AGENT" ]]; then
-  [[ -f "$HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme" ]] && source "$HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme"
-  [[ -f "$XDG_CONFIG_HOME/powerlevel10k/p10k.zsh" ]] && source "$XDG_CONFIG_HOME/powerlevel10k/p10k.zsh"
-fi
+# -------- History --------
 
-# Completion
-fpath=("$XDG_DATA_HOME/zsh/completions" "$HOMEBREW_PREFIX/share/zsh-completions" $fpath)
-autoload -Uz compinit
-compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
-zstyle ":completion:*" use-cache on
-zstyle ":completion:*" cache-path "$XDG_CACHE_HOME/zsh/zcompcache"
-zstyle ":completion:*" menu select=2
-zstyle ":completion:*" list-rows-first false
-zstyle ":completion:*" list-packed false
-zstyle ":completion:*" list-colors "${(s.:.)LS_COLORS:-}"
-zstyle ":completion:*" matcher-list "m:{a-zA-Z}={A-Za-z}"
-setopt auto_menu
-setopt complete_in_word
-setopt always_to_end
-unsetopt menu_complete
-unsetopt flowcontrol
-bindkey "^I" expand-or-complete
-
-# History
 HISTFILE="$XDG_STATE_HOME/zsh/history"
 HISTSIZE=50000
 SAVEHIST=50000
-HISTDUP=erase
-HISTORY_IGNORE="(*Cursor.app*shellIntegration-rc.zsh)"
 setopt appendhistory
 setopt extended_history
 setopt hist_fcntl_lock
-setopt hist_find_no_dups
-setopt hist_reduce_blanks
-setopt hist_expire_dups_first
 setopt hist_ignore_all_dups
 setopt hist_ignore_space
-setopt hist_save_no_dups
+setopt hist_reduce_blanks
 setopt hist_verify
 
-# Fuzzy Finder (fzf)
-if command -v fzf >/dev/null; then
-  if [[ -r "$HOMEBREW_PREFIX/opt/fzf/shell/completion.zsh" && -r "$HOMEBREW_PREFIX/opt/fzf/shell/key-bindings.zsh" ]]; then
-    source "$HOMEBREW_PREFIX/opt/fzf/shell/completion.zsh"
-    source "$HOMEBREW_PREFIX/opt/fzf/shell/key-bindings.zsh"
-  else
-    fzf_zsh_init="$(fzf --zsh 2>/dev/null)" && eval "$fzf_zsh_init"
-    unset fzf_zsh_init
-  fi
+# -------- Completion --------
+
+typeset -U fpath
+fpath=(
+  "$XDG_DATA_HOME/zsh/completions"
+  ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/share/zsh/site-functions"}
+  ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/share/zsh-completions"}
+  "${fpath[@]}"
+)
+
+autoload -Uz compinit
+compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+
+zstyle ":completion:*" use-cache on
+zstyle ":completion:*" cache-path "$XDG_CACHE_HOME/zsh/zcompcache"
+zstyle ":completion:*" menu select=2
+zstyle ":completion:*" list-colors "${(s.:.)LS_COLORS:-}"
+zstyle ":completion:*" matcher-list "m:{a-zA-Z}={A-Za-z}"
+setopt complete_in_word
+setopt always_to_end
+unsetopt flowcontrol
+
+# -------- Tool integrations --------
+
+# Powerlevel10k theme
+if [[ -n "${HOMEBREW_PREFIX:-}" && -f "$HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
+  source "$HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme"
+fi
+if [[ -f "$XDG_CONFIG_HOME/powerlevel10k/p10k.zsh" ]]; then
+  source "$XDG_CONFIG_HOME/powerlevel10k/p10k.zsh"
 fi
 
-# Zsh History Substring Search
-# HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND=true
-# HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND=false
-ZSH_HISTORY_SUBSTRING_SEARCH_FILE="$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh"
-[[ -f "$ZSH_HISTORY_SUBSTRING_SEARCH_FILE" ]] && source "$ZSH_HISTORY_SUBSTRING_SEARCH_FILE"
-bindkey "^[[A" history-substring-search-up
-bindkey "^[[B" history-substring-search-down
+# fzf key bindings and completion (requires fzf with --zsh support).
+if [[ -t 0 ]] && command -v fzf >/dev/null && fzf_zsh_init=$(fzf --zsh 2>/dev/null); then
+  if command -v fd >/dev/null; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+  fi
+  if command -v bat >/dev/null; then
+    export FZF_CTRL_T_OPTS="--preview 'bat --color=always --line-range :300 {}'"
+  fi
+  if command -v eza >/dev/null; then
+    export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {}'"
+  fi
+  eval "$fzf_zsh_init"
+fi
+unset fzf_zsh_init
 
-# -------- Aliases --------
+# Mise: full activation in interactive shells; shims are already on PATH.
+command -v mise >/dev/null && eval "$(mise activate zsh)"
 
-# Navigation aliases
-alias ...="../.."
-alias ....="../../.."
-alias .....="../../../.."
-alias ......="../../../../.."
+# Zoxide
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 
-# Git cleanup aliases
-alias cleanupbranches="delete-local-only-git-branches.sh"
-alias cleanupbranch="cleanupbranches"
-alias cleanupgitbranches="cleanupbranches"
-alias cleanupgitbranch="cleanupbranches"
+# -------- Aliases and functions --------
 
-# PHP services aliases
-alias startphp="start-php-services.sh"
-alias stopphp="stop-php-services.sh"
+# Files and directories management aliases
+if command -v eza >/dev/null; then
+  alias ls='eza --group-directories-first'
+  alias ll='eza -lah --git --group-directories-first'
+  alias la='eza -a'
+  alias lt='eza --tree --level=3'
+fi
+if command -v bat >/dev/null; then
+  alias cat='bat --paging=never'
+  alias preview='bat'
+fi
+alias ff='fd'
 
-# IP address aliases
-alias ip="ipconfig getifaddr en0 || ipconfig getifaddr en1"
+# System aliases
+if command -v btop >/dev/null; then
+  alias top='btop'
+fi
+alias ports='lsof -nP -iTCP -sTCP:LISTEN'
+{{ if eq .chezmoi.os "darwin" -}}
+# macOS: "ip" is not a system command, so this alias is safe and useful here.
+alias ip="list-network-interfaces.sh"
+alias netif="list-network-interfaces.sh"
+{{ end }}
+
+# Dev aliases
+alias lzg='lazygit'
+alias lzd='lazydocker'
+alias gs='git status --short'
+alias gd='git diff'
+alias j='just'
+
+# Documentation
+alias helpme='tldr'
+alias what='tldr'
+alias howto='tldr'
+alias how='tldr'
 
 # AI scripts aliases
-alias cm="ai-commit-message.sh"
+alias aicm="ai-commit-message.sh"
 
-# Config files aliases
+# Editing and configuration
+alias sublime="subl"
 alias zshsource="source ~/.zshrc"
-alias sshconfig="$EDITOR ~/.ssh/config"
+alias sourcezsh="source ~/.zshrc"
 alias hostsconfig="$EDITOR /etc/hosts"
-alias hostconfig="hostsconfig"
+alias hostconfig="$EDITOR /etc/hosts"
+
+{{ if get . "install_php_stack" | default false -}}
+# PHP stack
+{{ if eq .chezmoi.os "darwin" -}}
+alias startphp="start-php-services.sh"
+alias stopphp="stop-php-services.sh"
 alias vhostsconfig="$EDITOR $HOMEBREW_PREFIX/etc/httpd/extra/httpd-vhosts.conf"
-alias vhostconfig="vhostsconfig"
 alias httpdconfig="$EDITOR $HOMEBREW_PREFIX/etc/httpd/httpd.conf"
 alias dnsmasqconfig="$EDITOR $HOMEBREW_PREFIX/etc/dnsmasq.conf"
+{{ else -}}
+# Debian/Ubuntu equivalents
+alias vhostsconfig="$EDITOR /etc/apache2/sites-available"
+alias vhostconfig="$EDITOR /etc/apache2/sites-available"
+alias httpdconfig="$EDITOR /etc/apache2/apache2.conf"
+alias dnsmasqconfig="$EDITOR /etc/dnsmasq.conf"
+{{ end -}}
+{{ end }}
 
-# Sublime Text alias
-alias sublime="/Applications/Sublime\ Text.app/Contents/SharedSupport/bin/subl --new-window $@"
-
-# Better SQLite shell alias
+# SQLite shell alias with rlwrap for better command line experience
 if command -v rlwrap >/dev/null; then
   alias sqlite3="rlwrap sqlite3"
 fi
 
-# -------- Post-Initialization --------
+# OpenCode editor command
+opencode() {
+  # Force Sublime Text as the editor for Opencode /editor command
+  EDITOR="subl --new-window --wait" command opencode "$@"
+}
 
-# Mise - Tools version manager (must be at the bottom)
-eval "$(mise activate zsh)"
+# -------- Plugins --------
+# Order matters: zsh-syntax-highlighting first, zsh-history-substring-search
+# after it (as documented by both projects).
 
-# Zsh Syntax Highlighting (load late so it wraps final widgets)
-ZSH_SYNTAX_HIGHLIGHTING_FILE="$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-[[ -f "$ZSH_SYNTAX_HIGHLIGHTING_FILE" ]] && source "$ZSH_SYNTAX_HIGHLIGHTING_FILE"
+if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+  if [[ -f "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  fi
 
-# ---- Optional zsh startup profiling ----
+  # HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND=true
+  # HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND=false
+  if [[ -f "$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh" ]]; then
+    source "$HOMEBREW_PREFIX/share/zsh-history-substring-search/zsh-history-substring-search.zsh"
+    bindkey "^[[A" history-substring-search-up
+    bindkey "^[OA" history-substring-search-up
+    bindkey "^[[B" history-substring-search-down
+    bindkey "^[OB" history-substring-search-down
+  fi
+fi
+
+# -------- Profiling output --------
 
 if [[ -n "${ZSH_PROFILE:-}" ]]; then
   zprof

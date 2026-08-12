@@ -1,0 +1,5 @@
+# Local signing principals for Git SSH signature verification.
+# Add lines as needed
+
+# you@personal.example namespaces="git" ssh-ed25519 AAAA_REPLACE_WITH_SIGNING_PUBLIC_KEY
+# you@org.example namespaces="git" ssh-ed25519 AAAA_REPLACE_WITH_SIGNING_PUBLIC_KEY
