@@ -7,7 +7,7 @@
     ".git",
     "node_modules"
   ],
-  "font_size": 13,
+  "font_size": 12,
   "font_face": "CommitMono Nerd Font",
   "gutter": true,
   "highlight_line": true,
