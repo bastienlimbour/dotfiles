@@ -84,12 +84,10 @@
 
   // Security
   "task.allowAutomaticTasks": "off",
-  "security.promptForLocalFileProtocolHandling": false,
-  "security.workspace.trust.untrustedFiles": "open",
 
   // Terminal
   "terminal.integrated.defaultProfile.osx": "zsh",
-  "terminal.integrated.shellIntegration.enabled": false,
+  // "terminal.integrated.shellIntegration.enabled": false,
 
   // Cursor
   "cursor.cpp.disabledLanguages": [],
@@ -98,13 +96,17 @@
   "cursor.composer.shouldChimeAfterChatFinishes": true,
 
   // Git / Gitlens
-  "git.autofetch": true,
-  "git.confirmSync": false,
+  "git.enabled": true,
+  "git.autofetch": false,
+  "git.autorefresh": true,
+  "git.fetchOnPull": false,
+  "git.confirmSync": true,
   "git.decorations.enabled": false,
   "git.ignoreRebaseWarning": true,
   "git.autoRepositoryDetection": "subFolders",
   "git.openRepositoryInParentFolders": "prompt",
   "gitlens.codeLens.enabled": false,
+  "gitlens.statusBar.enabled": true,
   "gitlens.currentLine.enabled": false,
   "gitlens.views.scm.grouped.views": {
     "commits": false,
@@ -149,7 +151,6 @@
 
   // Linting (extensions)
   "oxc.enable.oxlint": true,
-  "oxc.trace.server": "verbose",
 
   // Files associations
   "emmet.includeLanguages": {
