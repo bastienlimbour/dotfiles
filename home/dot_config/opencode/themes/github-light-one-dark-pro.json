@@ -1,0 +1,251 @@
+{
+  "defs": {
+    "lightBg": "#ffffff",
+    "lightPanel": "#f6f8fa",
+    "lightElement": "#eaeef2",
+    "lightBorder": "#d0d7de",
+    "lightText": "#1f2328",
+    "lightMuted": "#656d76",
+    "lightComment": "#6e7781",
+    "lightBlue": "#0969da",
+    "lightSyntaxBlue": "#0550ae",
+    "lightDeepBlue": "#0a3069",
+    "lightPurple": "#8250df",
+    "lightOrange": "#953800",
+    "lightRed": "#cf222e",
+    "lightDeepRed": "#82071e",
+    "lightGreen": "#116329",
+    "lightBrightGreen": "#1a7f37",
+    "lightYellow": "#9a6700",
+    "lightCyan": "#1b7c83",
+    "lightAddedBg": "#dafbe1",
+    "lightRemovedBg": "#ffebe9",
+    "lightAddedLineBg": "#ccffd8",
+    "lightRemovedLineBg": "#ffd8d3",
+
+    "darkBg": "#282c34",
+    "darkPanel": "#21252b",
+    "darkElement": "#2c313a",
+    "darkBorder": "#3e4452",
+    "darkText": "#abb2bf",
+    "darkMuted": "#5c6370",
+    "darkBlue": "#61afef",
+    "darkCursorBlue": "#528bff",
+    "darkCyan": "#56b6c2",
+    "darkPurple": "#c678dd",
+    "darkRed": "#e06c75",
+    "darkGreen": "#98c379",
+    "darkYellow": "#e5c07b",
+    "darkOrange": "#d19a66",
+    "darkAddedBg": "#2c3b33",
+    "darkRemovedBg": "#3f2d31",
+    "darkContextBg": "#21252b",
+    "darkAddedLineBg": "#33463a",
+    "darkRemovedLineBg": "#4a3237"
+  },
+  "theme": {
+    "primary": {
+      "light": "lightBlue",
+      "dark": "darkBlue"
+    },
+    "secondary": {
+      "light": "lightSyntaxBlue",
+      "dark": "darkCyan"
+    },
+    "accent": {
+      "light": "lightPurple",
+      "dark": "darkPurple"
+    },
+    "error": {
+      "light": "lightRed",
+      "dark": "darkRed"
+    },
+    "warning": {
+      "light": "lightYellow",
+      "dark": "darkOrange"
+    },
+    "success": {
+      "light": "lightBrightGreen",
+      "dark": "darkGreen"
+    },
+    "info": {
+      "light": "lightBlue",
+      "dark": "darkBlue"
+    },
+    "text": {
+      "light": "lightText",
+      "dark": "darkText"
+    },
+    "textMuted": {
+      "light": "lightMuted",
+      "dark": "darkMuted"
+    },
+    "background": {
+      "light": "lightBg",
+      "dark": "darkBg"
+    },
+    "backgroundPanel": {
+      "light": "lightPanel",
+      "dark": "darkPanel"
+    },
+    "backgroundElement": {
+      "light": "lightElement",
+      "dark": "darkElement"
+    },
+    "border": {
+      "light": "lightBorder",
+      "dark": "darkBorder"
+    },
+    "borderActive": {
+      "light": "lightBlue",
+      "dark": "darkCursorBlue"
+    },
+    "borderSubtle": {
+      "light": "lightElement",
+      "dark": "darkPanel"
+    },
+
+    "diffAdded": {
+      "light": "lightBrightGreen",
+      "dark": "darkGreen"
+    },
+    "diffRemoved": {
+      "light": "lightRed",
+      "dark": "darkRed"
+    },
+    "diffContext": {
+      "light": "lightMuted",
+      "dark": "darkMuted"
+    },
+    "diffHunkHeader": {
+      "light": "lightPurple",
+      "dark": "darkBlue"
+    },
+    "diffHighlightAdded": {
+      "light": "lightGreen",
+      "dark": "darkGreen"
+    },
+    "diffHighlightRemoved": {
+      "light": "lightDeepRed",
+      "dark": "darkRed"
+    },
+    "diffAddedBg": {
+      "light": "lightAddedBg",
+      "dark": "darkAddedBg"
+    },
+    "diffRemovedBg": {
+      "light": "lightRemovedBg",
+      "dark": "darkRemovedBg"
+    },
+    "diffContextBg": {
+      "light": "lightPanel",
+      "dark": "darkContextBg"
+    },
+    "diffLineNumber": {
+      "light": "lightMuted",
+      "dark": "darkMuted"
+    },
+    "diffAddedLineNumberBg": {
+      "light": "lightAddedLineBg",
+      "dark": "darkAddedLineBg"
+    },
+    "diffRemovedLineNumberBg": {
+      "light": "lightRemovedLineBg",
+      "dark": "darkRemovedLineBg"
+    },
+
+    "markdownText": {
+      "light": "lightText",
+      "dark": "darkText"
+    },
+    "markdownHeading": {
+      "light": "lightSyntaxBlue",
+      "dark": "darkBlue"
+    },
+    "markdownLink": {
+      "light": "lightBlue",
+      "dark": "darkBlue"
+    },
+    "markdownLinkText": {
+      "light": "lightDeepBlue",
+      "dark": "darkCyan"
+    },
+    "markdownCode": {
+      "light": "lightSyntaxBlue",
+      "dark": "darkOrange"
+    },
+    "markdownBlockQuote": {
+      "light": "lightGreen",
+      "dark": "darkGreen"
+    },
+    "markdownEmph": {
+      "light": "lightOrange",
+      "dark": "darkYellow"
+    },
+    "markdownStrong": {
+      "light": "lightText",
+      "dark": "darkText"
+    },
+    "markdownHorizontalRule": {
+      "light": "lightBorder",
+      "dark": "darkBorder"
+    },
+    "markdownListItem": {
+      "light": "lightOrange",
+      "dark": "darkOrange"
+    },
+    "markdownListEnumeration": {
+      "light": "lightPurple",
+      "dark": "darkPurple"
+    },
+    "markdownImage": {
+      "light": "lightBlue",
+      "dark": "darkBlue"
+    },
+    "markdownImageText": {
+      "light": "lightCyan",
+      "dark": "darkCyan"
+    },
+    "markdownCodeBlock": {
+      "light": "lightText",
+      "dark": "darkText"
+    },
+
+    "syntaxComment": {
+      "light": "lightComment",
+      "dark": "darkMuted"
+    },
+    "syntaxKeyword": {
+      "light": "lightRed",
+      "dark": "darkPurple"
+    },
+    "syntaxFunction": {
+      "light": "lightPurple",
+      "dark": "darkBlue"
+    },
+    "syntaxVariable": {
+      "light": "lightOrange",
+      "dark": "darkRed"
+    },
+    "syntaxString": {
+      "light": "lightDeepBlue",
+      "dark": "darkGreen"
+    },
+    "syntaxNumber": {
+      "light": "lightSyntaxBlue",
+      "dark": "darkOrange"
+    },
+    "syntaxType": {
+      "light": "lightSyntaxBlue",
+      "dark": "darkYellow"
+    },
+    "syntaxOperator": {
+      "light": "lightRed",
+      "dark": "darkCyan"
+    },
+    "syntaxPunctuation": {
+      "light": "lightText",
+      "dark": "darkText"
+    }
+  }
+}

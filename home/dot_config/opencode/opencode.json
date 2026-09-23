@@ -1,30 +1,22 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "autoupdate": "notify",
+  "update": "notify",
   "share": "manual",
   "shell": "zsh",
-  "default_agent": "plan",
-  "experimental": {
-    "continue_loop_on_deny": true
-  },
+  "default_agent": "build",
   "compaction": {
     "auto": false,
-    "prune": true,
-    "reserved": 20000
+    "buffer": 20000
   },
   "instructions": ["~/.agents/rules/AGENTS.md"],
-  "plugin": [],
-  "tools": {
-    "question": false
-  },
-  "permission": {
-    "question": "deny",
-    "skill": {
-      "*": "ask",
-      "commit-message": "allow"
-    }
-  },
-  "agent": {
+  "plugins": [],
+  "permissions": [
+    { "action": "question", "resource": "*", "effect": "deny" },
+    { "action": "skill", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "commit-message", "effect": "allow" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+  "agents": {
     "plan": {
       "color": "warning"
     },
@@ -35,21 +27,20 @@
       "mode": "primary",
       "color": "info",
       "description": "Conversational read-only agent. Answers questions and provides output without planning or writing files.",
-      // "prompt": "You are a conversational assistant. Answer questions directly and concisely. Do not plan tasks, do not suggest file edits, do not structure your response as a plan or step-by-step action list unless explicitly asked. Focus on giving useful, accurate answers in a natural conversation style.",
-      "permission": {
-        "edit": "deny",
-        "bash": "deny"
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "*", "effect": "deny" }
+      ]
     }
   },
-  "command": {
+  "commands": {
     "commit-message": {
       "description": "Generates git commit messages.",
       "template": "Generate a git commit message. $ARGUMENTS",
       "agent": "plan",
-      "subtask": false,
-      "model": "opencode-go/deepseek-v4-flash",
-      "variant": "medium"
+      "subagent": false,
+      "model": "opencode-go/deepseek-v4.1-flash#low"
     }
   }
 }

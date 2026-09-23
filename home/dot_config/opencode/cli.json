@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "github-light-one-dark-pro",
+    "mode": "system"
+  },
+  "scroll": {
+    "acceleration": true
+  },
+  "diffs": {
+    "view": "auto"
+  }
+}
