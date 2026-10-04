@@ -1,0 +1,36 @@
+# Ghostty ships with sensible defaults for all options.
+# Users should only need to set options that they want to change from the default.
+#
+# Run `ghostty +show-config --default --docs` to view a list of
+# all available config options and their default values.
+#
+# Additionally, each config option is also explained in detail
+# on Ghostty's website, at https://ghostty.org/docs/config.
+#
+# Empty values are used to reset config keys to default.
+# key =
+#
+# Some config options have unique syntaxes for their value,
+# which is explained in the docs for that config option.
+# Just for example:
+# resize-overlay-duration = 4s 200ms
+
+# Config
+# ===========
+
+font-family = "JetBrainsMonoNL NFM"
+font-size = 13
+
+theme = "light:Github Light,dark:One Dark Pro"
+
+minimum-contrast = 1.1
+unfocused-split-opacity = 0.8
+
+window-show-tab-bar = "always"
+
+shell-integration-features = ssh-terminfo
+
+# Keybinds
+# ===========
+
+keybind = global:cmd+@=toggle_quick_terminal
