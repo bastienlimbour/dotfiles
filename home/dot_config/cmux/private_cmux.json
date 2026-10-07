@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json",
+  "schemaVersion": 1,
+
+  "app": {
+    "appearance": "system",
+    "appIcon": "dark",
+    "confirmQuit": "never",
+    "minimalMode": false
+  },
+  "terminal": {
+    "showScrollBar": true
+  },
+  "sidebarAppearance": {
+    "lightModeTintColor": "#f6f8fa",
+    "darkModeTintColor": "#21252b",
+    "tintOpacity": 1
+  },
+  "browser": {
+    "openTerminalLinksInCmuxBrowser": false,
+    "interceptTerminalOpenCommandInCmuxBrowser": false
+  }
+}
