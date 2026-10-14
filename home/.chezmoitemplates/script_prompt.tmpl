@@ -1,9 +1,22 @@
-# This script template is a function that will prompt the user to run, skip, or quit the script
-# It will return 0 if the user runs the script, 1 if the user skips the script, and 2 if the user quits the script
+# Prompt helper for run_onchange_* scripts.
+#
+# Returns 0 when the script should run and exits the whole script otherwise:
+#   - "s" (skip): exits 0, the script is skipped but chezmoi continues
+#   - "q" (quit): exits 1, the installation process stops
+#
+# When stdin is not a TTY (CI, chezmoi apply in a pipeline, no terminal),
+# there is nobody to answer: the script runs by default.
 
 script_prompt() {
     local script_name="$1"
     local script_description="$2"
+
+    # No terminal to read from: run without prompting.
+    if [[ ! -t 0 ]]; then
+        echo "The $script_name script will be executed (no TTY, skipping prompt)"
+        return 0
+    fi
+
     echo
     echo "--------------------------------"
     echo
@@ -12,7 +25,9 @@ script_prompt() {
     echo
     echo "You can run the script, skip it, or quit all the installation process"
     echo
-    read -n 1 -s -r -p "Press (r)un, (s)kip, or (q)uit: " choice
+
+    local choice=""
+    read -n 1 -s -r -p "Press (r)un, (s)kip, or (q)uit: " choice || true
     echo
     echo
 
