@@ -6,10 +6,12 @@ set -eufo pipefail
 
 script_prompt "Xcode Command Line Tools Installation" "This script will install Xcode Command Line Tools if not installed"
 
-if ! xcode-select --version &> /dev/null; then
+# "xcode-select -p" fails when the Command Line Tools are missing.
+# "xcode-select --version" always succeeds, so it cannot be used as a check.
+if ! xcode-select -p &> /dev/null; then
   echo "Installing Xcode Command Line Tools..."
   xcode-select --install || true
-  echo "Xcode Command Line Tools installed ✔︎"
+  echo "Xcode Command Line Tools installation started ✔︎"
 else
   echo "Xcode Command Line Tools already installed ✔︎"
 fi
