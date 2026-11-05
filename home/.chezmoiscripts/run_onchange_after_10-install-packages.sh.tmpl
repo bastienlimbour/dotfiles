@@ -2,6 +2,7 @@
 
 set -eufo pipefail
 
+{{ if eq .chezmoi.os "darwin" -}}
 {{ template "script_prompt.tmpl" . }}
 
 script_prompt "Packages Installation" "This script will install brew (if not installed) and all packages from Brewfile"
@@ -43,3 +44,9 @@ else
   echo "Packages from Brewfile are not installed, installing..."
   brew bundle --file="{{ $brewfilePath }}" || true
 fi
+{{ else -}}
+# Homebrew package management is macOS-only in this repository.
+# On {{ .chezmoi.os }}, dev tools are provided by mise (~/.config/mise/config.toml).
+# See the "Linux" section of the README.
+exit 0
+{{ end -}}

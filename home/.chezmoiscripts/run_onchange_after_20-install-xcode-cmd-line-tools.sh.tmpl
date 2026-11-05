@@ -2,6 +2,7 @@
 
 set -eufo pipefail
 
+{{ if eq .chezmoi.os "darwin" -}}
 {{ template "script_prompt.tmpl" . }}
 
 script_prompt "Xcode Command Line Tools Installation" "This script will install Xcode Command Line Tools if not installed"
@@ -15,3 +16,7 @@ if ! xcode-select -p &> /dev/null; then
 else
   echo "Xcode Command Line Tools already installed ✔︎"
 fi
+{{ else -}}
+# macOS-only script: nothing to do on {{ .chezmoi.os }}.
+exit 0
+{{ end -}}

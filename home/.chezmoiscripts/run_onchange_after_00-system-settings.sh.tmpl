@@ -2,6 +2,7 @@
 
 set -eufo pipefail
 
+{{ if eq .chezmoi.os "darwin" -}}
 {{ template "script_prompt.tmpl" . }}
 
 script_prompt "System Settings" "This script will configure some Mac OS system settings from chezmoi source directory"
@@ -42,3 +43,7 @@ defaults write com.apple.TextEdit "RichText" -bool "false" || true;
 killall -q TextEdit || true;
 killall -q Finder || true;
 killall -q Dock || true;
+{{ else -}}
+# macOS-only script: nothing to do on {{ .chezmoi.os }}.
+exit 0
+{{ end -}}
