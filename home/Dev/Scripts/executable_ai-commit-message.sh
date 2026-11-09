@@ -27,4 +27,8 @@ if [[ -z "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-command opencode run --command commit-message "$@"
+if (($#)); then
+  command opencode run "/commit-message $*"
+else
+  command opencode run "/commit-message"
+fi
