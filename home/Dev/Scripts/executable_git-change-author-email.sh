@@ -11,7 +11,7 @@
 
 set -eufo pipefail
 
-NEW_EMAIL="bastien.limbour.dev@gmail.com"
+NEW_EMAIL="email@example.com"
 BRANCH="main"
 
 echo "🔍 Checking the Git repository..."
