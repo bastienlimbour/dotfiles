@@ -70,59 +70,71 @@ focus-follows-mouse.enabled = false
 # Callbacks for window detection
 # See: https://nikitabobko.github.io/AeroSpace/guide#on-window-detected-callback
 on-window-detected = [
-  # Floating windows
+  # Floating windows override rules
   { if = 'test %{app-bundle-id} = com.brave.Browser && test %{window-title} ~= Bitwarden', run = 'layout floating' },
   { if = 'test %{app-bundle-id} = net.imput.helium && test %{window-title} ~= Bitwarden', run = 'layout floating' },
   { if = "test %{app-bundle-id} = net.imput.helium && test %{window-title} ~= 'Who.s using Helium'", run = 'layout floating; move-node-to-workspace 1' },
 
-  # Primary screen — Web Browser = 1
-  { if = 'test %{app-bundle-id} = com.brave.Browser && test %{window-title} ~= .+', run = 'move-node-to-workspace 1' },
-  { if = 'test %{app-bundle-id} = net.imput.helium && test %{window-title} ~= .+', run = 'move-node-to-workspace 1' },
+  # Primary screen
+
+  # Password manager = 0
+  { if = 'test %{app-bundle-id} = com.bitwarden.desktop', run = 'move-node-to-workspace 0' }, # Bitwarden
+
+  # Web Browser = 1
+  { if = 'test %{app-bundle-id} = com.brave.Browser && test %{window-title} ~= .+', run = 'move-node-to-workspace 1' }, # Brave
+  { if = 'test %{app-bundle-id} = net.imput.helium && test %{window-title} ~= .+', run = 'move-node-to-workspace 1' }, # Helium
 
   # Code Editor = 2
-  { if = 'test %{app-bundle-id} = com.todesktop.230313mzl4w4u92', run = 'move-node-to-workspace 2' },
-  { if = 'test %{app-bundle-id} = com.microsoft.VSCode', run = 'move-node-to-workspace 2' },
+  { if = 'test %{app-bundle-id} = com.microsoft.VSCode', run = 'move-node-to-workspace 2' }, # VSCode
 
   # Terminal = 3
-  { if = 'test %{app-bundle-id} = com.googlecode.iterm2', run = 'move-node-to-workspace 3' },
+  { if = 'test %{app-bundle-id} = com.mitchellh.ghostty', run = 'move-node-to-workspace 3' }, # Ghostty
+  { if = 'test %{app-bundle-id} = com.cmuxterm.app', run = 'move-node-to-workspace 3' }, # Cmuxterm
 
   # AI Agent = 4
-  { if = 'test %{app-bundle-id} = ai.opencode.desktop', run = 'move-node-to-workspace 4' },
+  { if = 'test %{app-bundle-id} = com.t3tools.t3code', run = 'move-node-to-workspace 4' }, # T3Code
+  { if = 'test %{app-bundle-id} = ai.opencode.desktop', run = 'move-node-to-workspace 4' }, # OpenCode
 
-  # Dev Tools = 5
-  { if = 'test %{app-bundle-id} = com.usebruno.app', run = 'move-node-to-workspace 5' },
-  { if = 'test %{app-bundle-id} = com.tinyapp.TablePlus', run = 'move-node-to-workspace 5' },
-  { if = 'test %{app-bundle-id} = dev.kdrag0n.MacVirt', run = 'move-node-to-workspace 5' },
-  { if = 'test %{app-bundle-id} = com.figma.Desktop', run = 'move-node-to-workspace 5' },
-  { if = 'test %{app-bundle-id} = com.canva.CanvaDesktop', run = 'move-node-to-workspace 5' },
+  # AI Chat = 5
+  { if = 'test %{app-bundle-id} = com.openai.chatgpt', run = 'move-node-to-workspace 5' }, # ChatGPT
+  { if = 'test %{app-bundle-id} = com.openai.codex', run = 'move-node-to-workspace 5' }, # Codex
+
+  # Dev Tools = 6
+  { if = 'test %{app-bundle-id} = com.usebruno.app', run = 'move-node-to-workspace 6' }, # Bruno
+  { if = 'test %{app-bundle-id} = com.tinyapp.TablePlus', run = 'move-node-to-workspace 6' }, # TablePlus
+  { if = 'test %{app-bundle-id} = dev.kdrag0n.MacVirt', run = 'move-node-to-workspace 6' }, # OrbStack
+  { if = 'test %{app-bundle-id} = com.figma.Desktop', run = 'move-node-to-workspace 6' }, # Figma
+  { if = 'test %{app-bundle-id} = com.canva.CanvaDesktop', run = 'move-node-to-workspace 6' }, # Canva
 
   # Gaming / Retro Gaming = 0
-  { if = 'test %{app-name} ~= ES-DE', run = 'move-node-to-workspace 0' },
-  { if = 'test %{app-bundle-id} = com.libretro.dist.RetroArch', run = 'move-node-to-workspace 0' },
+  { if = 'test %{app-name} ~= ES-DE', run = 'move-node-to-workspace 0' }, # ES-DE
+  { if = 'test %{app-bundle-id} = com.libretro.dist.RetroArch', run = 'move-node-to-workspace 0' }, # RetroArch
 
-  # Secondary screen — Secondary text editor = 7
-  { if = 'test %{app-bundle-id} = com.sublimetext.4', run = 'move-node-to-workspace 7' },
+  # Secondary screen
+
+  # Secondary text editor = 7
+  { if = 'test %{app-bundle-id} = com.sublimetext.4', run = 'move-node-to-workspace 7' }, # Sublime Text
 
   # Notes = 8
-  { if = 'test %{app-bundle-id} = notion.id', run = 'move-node-to-workspace 8' },
+  { if = 'test %{app-bundle-id} = notion.id', run = 'move-node-to-workspace 8' }, # Notion
 
   # Productivity = 9
-  { if = 'test %{app-bundle-id} = com.todoist.mac.Todoist', run = 'move-node-to-workspace 9' },
-  { if = 'test %{app-bundle-id} = com.apple.iCal', run = 'move-node-to-workspace 9' },
+  { if = 'test %{app-bundle-id} = com.todoist.mac.Todoist', run = 'move-node-to-workspace 9' }, # Todoist
+  { if = 'test %{app-bundle-id} = com.apple.iCal', run = 'move-node-to-workspace 9' }, # Calendar
 
-  # Live Conference = L
-  { if = 'test %{app-bundle-id} = com.hnc.Discord', run = 'move-node-to-workspace L' },
+  # Live Conference / Meetings = L
+  { if = 'test %{app-bundle-id} = com.hnc.Discord', run = 'move-node-to-workspace L' }, # Discord
 
-  # Messaging = M
-  { if = 'test %{app-bundle-id} = Mattermost.Desktop', run = 'move-node-to-workspace M' },
-  { if = 'test %{app-bundle-id} = com.apple.mail', run = 'move-node-to-workspace M' },
+  # Messaging / Communication = M
+  { if = 'test %{app-bundle-id} = Mattermost.Desktop', run = 'move-node-to-workspace M' }, # Mattermost
+  { if = 'test %{app-bundle-id} = com.apple.mail', run = 'move-node-to-workspace M' }, # Mail
 
-  # Medias = P
-  { if = 'test %{app-bundle-id} = com.spotify.client', run = 'move-node-to-workspace P' },
-  { if = 'test %{app-bundle-id} = org.videolan.vlc', run = 'move-node-to-workspace P' },
+  # Players / Medias = P
+  { if = 'test %{app-bundle-id} = com.spotify.client', run = 'move-node-to-workspace P' }, # Spotify
+  { if = 'test %{app-bundle-id} = org.videolan.vlc', run = 'move-node-to-workspace P' }, # VLC
 
   # Fallback to floating
-  { if = 'true', run = 'layout floating' },
+  { if = 'true', run = 'layout floating' }, # Fallback to floating layout for all other windows
 ]
 
 # Gaps between windows (inner-*) and between monitor edges (outer-*).
@@ -344,11 +356,11 @@ r = ['flatten-workspace-tree', 'mode main'] # reset layout
 3 = ['1']
 4 = ['1']
 5 = ['1']
-6 = ['3', '2', '1']
+6 = ['1']
 7 = ['3', '2', '1']
 8 = ['3', '2', '1']
 9 = ['3', '2', '1']
-L = ['3', '2', '1']
 M = ['3', '2', '1']
+L = ['3', '2', '1']
 P = ['3', '2', '1']
 A = ['built-in', '3', '2', '1']
