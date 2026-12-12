@@ -1,605 +1,174 @@
 # Dotfiles
 
-This repository is managed with [chezmoi](https://github.com/twpayne/chezmoi) and contains configuration files for my development environment.
+This repository sets up a development environment for web, mobile, and software projects. It uses [chezmoi](https://www.chezmoi.io/) to copy and adapt configuration files, often called *dotfiles*, from a Git repository into your home directory.
 
-> [!NOTE]
-> My dev environment is focused on web, mobile and software development, it suits my needs and preferences.
-> You can use this repository as a reference or as a starting point for your own dotfiles.
-> It's up to you to decide what you want to keep or remove and make the necessary adjustments to suit your needs.
+macOS gets the full setup, including Homebrew packages and optional system preferences. Linux shares the Zsh, Git, SSH, and development tool configuration. You can use this repository as a starting point for your own setup.
 
-# Installation guide
+## Set up a machine
 
-## Introduction
+Run the commands below in your terminal. In a path, `~` means your home directory.
 
-This README is an opinionated guide to install a clean MacOS development environment.
+### 1. Prepare the machine
 
-> [!IMPORTANT]
-> Everytime you are prompted to setup a passphrase or password, make sure to use a strong and secure one and store it in a secure place.
-> Password managers are a good option to generate and store secure passwords.
+- **macOS.** Run `xcode-select --install` and finish the installer. This provides developer tools such as Git. Sign in to the Mac App Store if you want Homebrew to install the App Store apps listed in the [Brewfile](home/Brewfile.tmpl).
+- **Linux.** Install Git, curl, Zsh, and an OpenSSH client with your distribution's package manager. See [Linux](#linux) for development tools and the Git hook.
 
-## Setting up MacOS names
+### 2. Install and initialize chezmoi
 
-1. **During MacOS setup**
+If chezmoi is already installed, start at `chezmoi init`. The [official installer](https://www.chezmoi.io/install/) below puts the binary in `~/.local/bin`. The `export` line makes it available in the current terminal.
 
-   - Choose a short, lowercase username.
+```sh
+sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
 
-     _Example: `john`_ → creates `/Users/john`
-
-   - Choose a descriptive, lowercase computer name.
-
-     _Example: `john-personal-mbp`_
-
-2. **After MacOS setup**
-
-   - Settings > General > About > Name = john-personal-mbp
-
-   - Settings > General > Sharing > LocalHostName = john-personal-mbp
-
-   - Set all names explicitly via Terminal:
-
-     ```bash
-     sudo scutil --set ComputerName "john-personal-mbp"
-     sudo scutil --set LocalHostName "john-personal-mbp"
-     sudo scutil --set HostName "john-personal-mbp"
-     ```
-
-   - Restart you mac.
-   - Set up internet connection (Wi-Fi or Ethernet).
-   - Configure user information and password:
-     - _Settings > Users & Groups_
-     - _Settings > [Your Name] (Apple ID)_
-
-3. **Double-check/set names in:**
-   - _Settings > General > About > Name_ (ComputerName).
-   - _Settings > General > Sharing_ (LocalHostName).
-   - Make sure all file sharing are disabled.
-   - Restart you mac.
-
-## Set the default finder view
-
-1. Open Finder.
-2. Set the preferred view (List, Column, etc.)
-3. Go to `View > Show view options`.
-4. Check "Always open in [selected] view".
-5. Click "Use as Defaults" (applies to all folders of the same kind).
-6. Optional: Reset finder preferences:
-
-   ```bash
-   defaults delete com.apple.finder
-   killall Finder
-   ```
-
-## Update MacOS and App Store apps
-
-1. Update macOS to the latest stable version _(optional but recommended) with the following command_:
-
-   ⚠️ **_Avoid updating if the latest version is newly released and potentially unstable._**
-
-   ```bash
-   sudo softwareupdate --install --recommended --restart
-   ```
-
-2. Update all App Store apps manually, and delete unused apps if needed _(optional but recommended)._
-
-## Agree to license
-
-`sudo softwareupdate --agree-to-license --install-rosetta`
-
-## MacOS system settings
-
-- **System Settings**
-  - **User (Apple Account)**
-    - _Check personal infos_
-    - _Setup iCloud sync (disable most options)_
-  - **Wi-Fi**
-    - Ask to join hotspots > `off`
-  - **General**
-    - Software Updates
-      - _Disable all automatic updates (except Security Responses)_
-    - AutoFill & Passwords
-      - Autofill Passwords and Passkeys > `off`
-      - Autofill from > Passwords > `off`
-  - **Accessibility**
-    - Pointer Control > Trackpad options > Scroll speed > `6/7`
-    - Pointer Control > Mouse options > Scroll speed > `6/7`
-  - **Appearance**
-    - `Auto`
-    - Show Scroll Bars > `Always`
-  - **Apple Intelligence & Siri**
-    - Both > `off`
-  - **Control Center**
-    - Battery > Show Percentage > `on`
-    - Spotlight > `Don't show in Menu Bar`
-  - **Desktop & Dock**
-    - Dock
-      - _Remove all applications from Dock_
-      - _Adjust dock size (smaller)_
-      - Minimize windows using > `Scale Effect`
-      - Double-click a window's title bar to > `Do nothing`
-      - Minimize windows into application icon > `on`
-      - Automatically hide an show the dock > `on`
-      - Show suggested and recent apps in Dock -> `off`
-    - Desktop & Stage Manager
-      - Show Items > On Desktop > `off`
-      - Show Items > On Stage Manager > `off`
-      - Click wallpaper to reveal desktop > `Only in stage manager`
-    - Windows
-      - Drag windows to screen edges to tile > `off`
-      - Drag windows to menu bar to fill screen > `off`
-      - Hold ⌥ key while dragging windows to tile > `off`
-    - Mission Control
-      - Automatically rearrange Spaces based on most recent use > `off`
-      - Drag windows to top of screento enter Mission Control > `off`
-    - Hot Corners > _Disable all_
-  - **Displays**
-    - True Tone > `off`
-  - **Spotlight**
-    - Help Apple Improve Search > `off`
-  - **Notifications**
-    - Disable most app notifications
-  - **Sound**
-    - Play sound on startup > `off`
-  - **Lock Screen**
-    - Screen saver > `5 minutes`
-    - Display off on battery > `5 minutes`
-    - Display off on power > `10 minutes`
-    - Require password after > `15 minutes`
-    - Show large clock > `On Screen saver and Lock screen`
-  - **Privacy & Security**
-    - Location Services
-      - Siri > `off`
-      - System Services
-        - Suggestions & Search > `off`
-        - Mac Analytics > `off`
-    - Apple Intelligence Report > `off`
-    - FileVault > `on`
-  - **Touch ID & Password**
-    - Set 3 fingers
-  - **Game Center** > _Sign Out_
-  - **Wallet & Apple Pay**
-    - Setup if needed
-  - **Keyboard**
-    - Key repeat rate > `Maximum (fast)`
-    - Delay until repeat > `Maximum (short)`
-    - Press 'globe' key to > `Do nothing`
-    - Keyboard shortcuts
-      - Mission Control > Mission Control > _Turn off everything_
-      - Spotlight > _Turn off everything_
-    - Text input > Add `French - Numerical`
-    - Text input > Edit > All input sources
-      - Correct spelling > `off`
-      - Capitalize words > `off`
-      - Show inline predictive text > `off`
-      - Add period with double-space > `off`
-      - Use smart quotes and dashes > `off`
-      - For double quotes > `"`
-      - For single quotes > `'`
-  - **Trackpad**
-    - Point & Click
-      - Tracking speed > `7/9`
-      - Click > `Light`
-      - Force Click & haptic feedback > `off`
-      - Look up & data detectors > `off`
-      - Tap to Click > `on`
-    - Scroll & Zoom
-      - Smart zoom > `off`
-      - Natural Scrolling > `on`
-  - **Mouse**
-    - Scroll speed > `4/9`
-    - Natural Scrolling > `on`
-    - Scrolling speed > `4/9`
-    - Advanced
-      - Pointer acceleration > `off`
-- **Finder > Settings**
-  - General
-    - Show these items on the desktop: _disable all_
-    - New Finder windows show: `[User]`
-  - Tags
-    - _Disable all Tags_
-  - Sidebar:
-    - _Activate `Recents`, `Desktop`, `Documents`, `Downloads`, `[User]`_
-    - _Disable all iCloud_
-    - _Activate all locations except `[Computer]`_
-    - _Move Dev to Favorites in Sidebar_
-    - _Disable all Tags_
-  - Advanced
-    - Show all filename extensions > `on`
-    - Keep folders on top
-      - In windows when sorting by name > `on`
-      - On Desktop > `on`
-    - When performing a search > `Search Current Folder`
-- **Finder > View**
-  - _Show Preview_
-
-## Install Command Line Tools
-
-Install the Command Line Tools with the following command:
-
-```bash
-xcode-select --install
+chezmoi init https://github.com/YOUR-USERNAME/dotfiles.git
 ```
 
-## Initialize `chezmoi` and sync dotfiles
+Replace the example URL with the HTTPS clone URL of this repository or your fork (your own copy on GitHub). If the repository is private, [set up GitHub HTTPS credentials](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git) before running `init`. This lets you download the dotfiles before configuring SSH.
 
-It will :
+Chezmoi asks for your personal Git email and name. These appear on your commits. Use an email associated with your GitHub account, including your GitHub-provided private email address if you prefer. Leave the email blank on a work-only machine and [set up a work identity](docs/git-and-ssh.md#add-a-work-identity) before committing.
 
-- Sync dotfiles
-- Set some defaults settings
-- Install Homebrew and all packages from Brewfile
-- Install Xcode Command Line Tools
+Use the table to choose your answers for the SSH agent and signing prompts.
 
-Initialize chezmoi with this command:
+| Setup | SSH agent | Sign commits and tags? |
+| --- | --- | --- |
+| [Bitwarden with SSH signing](#bitwarden-with-ssh-signing) (recommended) | `bitwarden` | Yes |
+| [Local SSH key](#local-ssh-key) | `none` | No to start. Signing is optional. |
+| [HTTPS without SSH](#https-without-ssh) | `none` | No |
 
-```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply $GITHUB_USERNAME
+On macOS, you can separately opt in to PHP (Apache, MariaDB, and PHP versions), work apps (Mattermost, Teams, WireGuard), and media apps (such as Transmission and iMovie). The [Brewfile](home/Brewfile.tmpl) lists the base packages and the contents of each bundle.
+
+### 3. Preview and apply
+
+Back up any existing Git, SSH, or shell configurations you want to keep. Then run the preview commands below.
+
+```sh
+chezmoi status --exclude=scripts
+chezmoi apply --dry-run --exclude=scripts
+chezmoi diff ~/.zshrc ~/.config/git/config
 ```
 
-## Setup SSH Key for Github
+`status` lists affected files. A dry run simulates the update. A targeted `diff` shows the lines that would change. Keep diffs of files containing credentials or personal data out of shared logs.
 
-[Github documentation on SSH Keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent#generating-a-new-ssh-key)
+On macOS, apply the package list first. The package script reads the copy at `~/Brewfile`, so the preview above excludes scripts while that file may be missing.
 
-### Generate a new SSH Key
+```sh
+chezmoi apply ~/Brewfile
+```
 
-1. Generate a new SSH Key named “github_personal”:
+On either system, run the full apply from your terminal.
 
-   ```bash
-   mkdir -p ~/.ssh
-   cd ~/.ssh
-   ssh-keygen -t ed25519 -C "github_personal" -f "github_personal"
+```sh
+chezmoi apply
+```
 
-   # When prompted, enter a strong passphrase for more security
-   ```
+On macOS, the scripts ask before applying system preferences, installing packages, and checking for the Xcode Command Line Tools. You can run, skip, or quit at each prompt. If you skip an install or it ends with missing packages, you can run `brew bundle --file="$HOME/Brewfile"` once Homebrew is available. The [macOS preferences checklist](docs/macos-preferences.md) covers the optional manual settings.
 
-2. Add the key in the ~/.ssh/config file to assign it to github.com host:
+Open a new terminal to load the Zsh environment. If your terminal uses a different shell, start Zsh with `zsh -l`. If you installed mise, run `mise install` to install the development tools listed in the [mise config](home/dot_config/mise/config.toml), such as Node.js and Python.
 
-   ```bash
-   echo "\nHost github.com\nAddKeysToAgent yes\nUseKeychain yes\nIdentityFile ~/.ssh/github_personal" >> ~/.ssh/config
-   ```
+### Linux
 
-3. Add the SSH Key in the Apple Keychain
+Install [mise](https://mise.jdx.dev/) if you want the project's development tools, and install `gitleaks` separately. The global Git hook uses `gitleaks` to scan changes for secrets before each commit. It blocks the commit if the tool is missing. On macOS, the Brewfile installs it.
 
-   ```bash
-   ssh-add --apple-use-keychain ~/.ssh/github_personal
-   ```
+## Connect Git to GitHub
 
-### Add the SSH Key to your Github account
+**SSH** lets Git authenticate to GitHub with a key pair. Keep the **private key** on your machine or in your vault. Share only the **public key**, usually stored in a file ending in `.pub`.
 
-1. Copy the **public** Key with the following command:
+An **SSH agent** is a program that uses your private keys on behalf of tools like SSH and Git. **Signing** uses a key to put a verifiable signature on a commit or tag. The name and email recorded on a commit, the account used to connect to GitHub, and the signing key are set separately.
 
-   ```bash
-   cat ~/.ssh/github_personal.pub | pbcopy
-   ```
+### Bitwarden with SSH signing
 
-2. Go to the [Add new SSH Key](https://github.com/settings/ssh/new) page on Github, and fill the SSH Key informations:
+1. Open the Bitwarden desktop app, sign in, and enable its [SSH agent](https://bitwarden.com/help/ssh-agent/). On macOS, this repository defaults to the App Store version's agent. For the DMG or other distributions, see [agent settings](docs/git-and-ssh.md#switch-ssh-agents).
+2. Create two Ed25519 SSH key items in Bitwarden. Use one for GitHub authentication and one for Git signing.
+3. Run `install -d -m 700 ~/.ssh/public`. Save each public key as one line in the matching file below. You can use `nano ~/.ssh/public/github-personal.pub` for the first file. Paste the key, press Control+O then Enter to save, and press Control+X to exit. Repeat for the signing key.
 
-   ![image.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/4bbd5c81-65df-4417-ad07-662f9cfb14a7/de699761-ae46-4ec6-9567-15fd6ba83c58/image.png)
+   | Purpose | File | Key type on GitHub |
+   | --- | --- | --- |
+   | Authentication | `~/.ssh/public/github-personal.pub` | Authentication Key |
+   | Signing | `~/.ssh/public/github-personal-signing.pub` | Signing Key |
 
-   - Title = “Personal Macbook Pro” (or whatever you want)
-   - Key Type = ”Authentication Key”
-   - Key = [Paste the key] (copied just before with `pbcopy`)
+4. In GitHub, open **Settings → SSH and GPG keys → New SSH key**. Add each public key with the type shown above. See [GitHub's key setup guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
+5. In a new Zsh terminal, run `ssh-add -l` to list the keys available from the agent. Then [test your SSH connection](#test-your-ssh-connection) and [verify a signed commit](#verify-a-signed-commit).
 
-3. Click on **Add SSH Key**, and if prompted, confirm access to your account on GitHub.
+### Local SSH key
 
-### Verify the SSH Connexion
+With `ssh_agent = "none"`, the starter configuration uses a private key at `~/.ssh/id_github-personal`. If you already have a key, set `IdentityFile` in `~/.ssh/config.d/github-personal.conf` to its path. To create a key, run the following and choose a passphrase when prompted. Keep an existing key if asked to overwrite it.
 
-Now the SSH Key should be configured correctly.
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/id_github-personal
+cat ~/.ssh/id_github-personal.pub
+```
 
-1. Execute the following command to test SSH Connexion on Github:
+Copy the displayed public key to **Settings → SSH and GPG keys → New SSH key** on GitHub as an **Authentication Key**. Then [test your SSH connection](#test-your-ssh-connection).
 
-   ```bash
-   ssh -T git@github.com
-   ```
+If you also want signing, generate a separate key with `ssh-keygen -t ed25519 -f ~/.ssh/id_github-personal-signing` and add its `.pub` file to GitHub as a **Signing Key**. In the `[user]` section of `~/.config/git/identities/personal`, set `signingkey = ~/.ssh/id_github-personal-signing` so Git can sign directly with the private key file. Set `enable_git_signing = true` in the [machine settings](#machine-settings), apply, and [verify a signed commit](#verify-a-signed-commit).
 
-2. You may see a warning like this:
+### HTTPS without SSH
 
-   ```
-   The authenticity of host 'github.com (IP ADDRESS)' can't be established.
-   ED25519 key fingerprint is SHA256:xxxxxxxxxxxx
+Choose `none` for the agent and leave signing off. On GitHub, open the repository's **Code** menu and copy its **HTTPS** URL for `git clone`. If you need to sign in, run `gh auth login`, choose HTTPS, and allow GitHub CLI to configure Git credentials. The Brewfile installs `gh` on macOS. GitHub also documents how to use [Git Credential Manager](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git).
 
-   Are you sure you want to continue connecting (yes/no)?
-   ```
+For an existing checkout, run `git remote -v` inside it to check how it connects. To switch the `origin` remote to HTTPS, use the command below with the URL from GitHub.
 
-   Verify that the fingerprint in the message you see matches [GitHub's public key fingerprint](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). If it does, then type `yes` and press Enter.
+```sh
+git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+```
 
-3. Now you should see the following message:
+### Test your SSH connection
 
-   ```bash
-   Hi USERNAME! You've successfully authenticated,
-   but GitHub does not provide shell access.
-   ```
+```sh
+ssh -T github-personal
+```
 
-   - If the resulting message contains your username ⇒ Everything is ok !
-   - If you receive a "permission denied" message ⇒ See [Error: Permission denied (publickey)](https://docs.github.com/en/authentication/troubleshooting-ssh/error-permission-denied-publickey).
+On the first connection, compare the displayed fingerprint with [GitHub's published SSH fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before accepting. A successful response names your GitHub account and says that GitHub doesn't provide shell access. GitHub normally returns exit status 1 for this test. You can now clone with the SSH URL from the repository's **Code** menu. [GitHub's SSH test guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection).
 
-## Setup GPG Key for Github (optional but recommended)
+### Verify a signed commit
 
-GPG Keys are used to sign Github commits, they increase security and guarantee that you are the author of the commits.
+For local verification, add the following line to `~/.ssh/allowed_signers`. Replace the email with your Git commit email and replace the example key with the full contents of the **signing** public key file (the file ending in `-signing.pub`). This tells Git which key to trust when it verifies signatures on this machine.
 
-[Github documentation on GPG Keys](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key#generating-a-gpg-key)
+```text
+you@example.com namespaces="git" ssh-ed25519 AAAA_REPLACE_WITH_SIGNING_PUBLIC_KEY
+```
 
-### Generate a new GPG Key
+With `gitleaks` installed, try a commit in a temporary repository. Its signature should show as good when you inspect the log.
 
-1. Install gnupg homebrew package to manage GPG Keys:
+```sh
+test_repo="$(mktemp -d)"
+git -C "$test_repo" init
+git -C "$test_repo" commit --allow-empty -m "Test SSH signing"
+git -C "$test_repo" log -1 --show-signature
+```
 
-   ```bash
-   brew install gnupg
-   ```
+GitHub checks signatures separately using the **Signing Key** you uploaded. Look for its **Verified** badge after pushing a signed commit. [GitHub signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification).
 
-2. Generate a new GPG Key:
+## Maintain the setup
 
-   ```bash
-   gpg --full-generate-key
+### Machine settings
 
-   # When prompted for key type, select RSA
-   # When prompted for key size, select 4096
-   # When prompted for expiration, select no expiration
-   # When prompted for user informations, enter your github Name and Email
-   # When prompted for passphrase, enter a strong passphrase for more security
-   ```
+Edit `~/.config/chezmoi/chezmoi.toml` under `[data]` to change the SSH agent, Git signing, or package bundles. Preview and run `chezmoi apply`. The next `chezmoi init` keeps your saved choices.
 
-3. List the keys:
+Chezmoi creates the following files once so you can edit them on each machine.
 
-   ```bash
-   gpg --list-secret-keys --keyid-format=long
-   ```
+| Local file | Use it to change |
+| --- | --- |
+| `~/.config/git/identities/personal` | Your Git name, email, and signing key |
+| `~/.config/git/config.local` | Git identity selection and remote URL rules |
+| `~/.ssh/config.d/github-personal.conf` | The key and agent SSH uses to connect to GitHub |
+| `~/.ssh/allowed_signers` | The public keys Git trusts for local signature verification |
+| `~/.config/zsh/env.local.zsh` | Extra environment variables or paths for this machine |
 
-4. From the list of GPG Keys, copy the long form of the GPG Key ID you'd like to use. In this example, the GPG Key ID is `3AA5C34371567BD2`:
+Keep these files, private keys, and work account details out of Git. When you change agents on an existing setup, also [update the local SSH fragment](docs/git-and-ssh.md#switch-ssh-agents).
 
-   ```
-   /Users/hubot/.gnupg/secring.gpg
-   ------------------------------------
-   sec   4096R/3AA5C34371567BD2 2016-03-10 [expires: 2017-03-10]
-   uid                          Hubot <hubot@example.com>
-   ssb   4096R/4BB6D45482678BE3 2016-03-10
-   ```
+Zsh loads `env.local.zsh` after the shared `env.zsh`. If you override `DEV` there, also set `SCRIPTS` and update `PATH` since the shared file has already set those values.
 
-### Add the GPG Key to your Github account
+### Change or update managed dotfiles
 
-1. Copy the GPG Key with the following command (replace the key ID with your own, ID from the previous step):
+The editable source is in [`home/`](home/). For example, chezmoi turns `home/dot_zshrc.tmpl` into `~/.zshrc`. The `dot_` prefix adds the leading dot, and `.tmpl` marks a template that can adapt to the machine. A `private_` prefix restricts file permissions, `executable_` makes a file runnable, and `create_` creates a file only if it is missing. Scripts in [`home/.chezmoiscripts/`](home/.chezmoiscripts/) run during apply when their rendered content changes.
 
-   ```bash
-   gpg --armor --export 3AA5C34371567BD2 | pbcopy
-   ```
+Use `chezmoi cd` to open a shell in the source repository, or `chezmoi edit ~/.zshrc` to edit the source of a specific file. Review with `chezmoi diff ~/.zshrc` and apply just that file with `chezmoi apply ~/.zshrc`.
 
-2. Go to the [Add new GPG Key](https://github.com/settings/gpg/new) page on Github, and fill the GPG Key informations:
+To download updates for the whole setup, run `chezmoi update --apply=false`, review the changes, then run `chezmoi apply`.
 
-   ![image.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/4bbd5c81-65df-4417-ad07-662f9cfb14a7/4f5e706a-5556-4cb5-974a-f0513f81331a/image.png)
+## More guides
 
-   - Title = “Personal Macbook Pro” (or whatever you want)
-   - Key = [Paste the key] (copied just before with `pbcopy`)
-
-3. Click on **Add GPG Key**, and if prompted, confirm access to your account on GitHub.
-
-### Add GPG Key to your local git
-
-1. If you have previously configured Git to use a different key format, unset this configuration so the default format of `openpgp` will be used:
-
-   ```bash
-   git config --global --unset gpg.format
-   ```
-
-2. List the GPG keys:
-
-   ```bash
-   gpg --list-secret-keys --keyid-format=long
-   ```
-
-3. From the list of GPG keys, copy the long form of the GPG key ID you'd like to use. In this example, the GPG key ID is `3AA5C34371567BD2`:
-
-   ```
-   /Users/hubot/.gnupg/secring.gpg
-   ------------------------------------
-   sec   4096R/3AA5C34371567BD2 2016-03-10 [expires: 2017-03-10]
-   uid                          Hubot <hubot@example.com>
-   ssb   4096R/4BB6D45482678BE3 2016-03-10
-   ```
-
-4. To set your primary GPG signing key in Git, paste the text below, substituting in the GPG primary key ID you'd like to use. In this example, the GPG key ID is `3AA5C34371567BD2`:
-
-   ```bash
-   git config --global user.signingkey 3AA5C34371567BD2
-   ```
-
-5. To configure Git to sign all commits by default, enter the following command (optional but recommended):
-
-   ```bash
-   git config --global commit.gpgsign true
-   ```
-
-6. run the following command in the `zsh` shell to add the GPG key to your `.zshrc` file:
-
-   ```bash
-   echo -e '\nexport GPG_TTY=$(tty)' >> ~/.zshrc
-   ```
-
-7. Run the following command and restart your terminal:
-
-   ```bash
-   source ~/.zshrc
-   ```
-
-### Verify the GPG Key by signing a commit
-
-Now the GPG Key should be correctly configured.
-
-1. Execute the following command to create a signed commit:
-
-   ```bash
-   git commit -S -m "YOUR_COMMIT_MESSAGE"
-   ```
-
-2. When prompted, provide the passphrase you set up when you generated your GPG key.
-3. On github, navigate to the commits list of your repository. And you should see the “Verified” badge next to your commit :
-
-   ![image.png](https://prod-files-secure.s3.us-west-2.amazonaws.com/4bbd5c81-65df-4417-ad07-662f9cfb14a7/890576a2-b640-411d-a532-d060a0cc12db/image.png)
-
----
-
-## App configurations
-
-### Standalone apps
-
-- Akko Cloud Driver (for Akko keyboard)
-
-### Chrome extensions
-
-- Bitwarden
-- Css Peeper
-- Dark Reader
-- Detailed SEO
-- GoFullPage
-- JSON Formatter
-- Localhost Open Graph Tester
-- (MetaMask)
-- (Rabby Wallet)
-- Raindrop.io
-- React Developer Tools
-- Tag Assistant
-- Todoist for Chrome
-- uBlock Origin / uBlock Origin Lite
-- Wappalyzer
-- Wave
-- What Font
-
-## Applications settings
-
-- **Built-in apps**
-
-  - **Apple Mail**
-    - General
-      - Unread count > `All mailboxes`
-      - New message notification > `All mailboxes`
-    - Accounts > _Check and add accounts_
-    - Viewing
-      - Show most recent messages at top > `on`
-  - **Apple Contacts**
-    - General
-      - Sort by > `First Name`
-      - Address format > `France`
-  - **Apple Calendar**
-    - Default calendar > `Perso`
-    - Alerts (setup in all accounts)
-      - Events > `15 minutes before`
-      - All day events > `1 day before`
-  - **Find my**
-    - _Enable, setup and check devices_
-  - **iMessage**
-    - _Sync iCloud for iMessages just for the sake of syncing, then disable iCloud again_
-    - _Sync contacts on iCloud_
-    - _iPhone: activate message forwarding to new Mac_
-  - **Notes**
-    - New notes start with: `Body`
-    - Settings > Group notes by date > `off`
-
-- **Other apps**
-  - **Logi Options + Mouse**
-    - Buttons
-      - Wheel button > `Middle button`
-      - Top button > `Shift wheel mode`
-      - Thumb wheel > `Horizontal scroll`
-      - Forward button > `Forward`
-      - Back button > `Back`
-      - Thumb button > `Gestures` > `Window navigation`
-    - Point and Scroll
-      - Pointer
-        - Pointer speed > `65%`
-      - Scroll wheel
-        - Scroll speed > `50%`
-        - Scroll direction > `Standard`
-        - Smooth scrolling > `Off`
-        - Smart Shift > `On`
-      - Thumb wheel
-        - Speed > `75%`
-        - Scroll direction > `Inverted`
-  - **SwipeAeroSpace**
-    - Swipe treshold > `0.15`
-    - Number of fingers > `3`
-    - Wrap workspaces > `off`
-    - Natural swipe > `on`
-    - Skip empty workspaces > `on`
-    - Launch at login > `on`
-  - **Ice**
-    - General
-      - Launch at login > `on`
-      - Show Ice icon > `on`
-      - Ice icon > `Chevron`
-      - Use Ice Bar > `off`
-      - Show on click, hover, scroll > `off`
-      - Automatically rehide > `on`
-      - Strategy > `Smart`
-    - Menu Bar Appearance
-      - Tint > `Solid - Magnesium`
-      - Shadow > `off`
-      - Border > `off`
-      - Menu Bar Shape > `Split - Rounded - Rounded`
-      - Use inset shape with notch > `on`
-    - Advanced
-      - Hide apps menus when showing menu bar items > `on`
-      - Show section dividers > `off`
-      - Show all when Cmd + Dragging items > `on`
-      - Enable always-hidden section > `off`
-    - Updates
-      - Automatically check for updates > `on`
-      - Automatically download updates > `off`
-  - **Mos**
-    - _Check settings imported from dotfiles_
-  - **Raycast**
-    - _Import settings from dotfiles in Raycast settings_
-  - **Bitwarden**
-    - _Connect to Bitwarden account_
-    - Vault timeout > `On system lock`
-    - Vault timeout action > `Lock`
-    - Unlock with pin > `on`
-    - Unlock with Touch ID > `on`
-    - Ask for touch ID on app start > `on`
-    - Allow browser integration > `on`
-    - Require verification for browser integration > `on`
-  - **Brave Browser / Chrome**
-    - _Add to sync chain_
-  - **Cursor**
-    - _Connect to cursor account_
-  - **iTerm**
-    - General > Settings > Load settings from a custom folder > `~/.config/iterm2`
-  - **ChatGPT**
-    - _Connect to ChatGPT account_
-    - Show in menu bar > `Never`
-    - Enable Work with Apps > `off`
-    - Speech > Voice > `Spruce`
-    - Speech > Main Language > `French`
-  - **Notion**
-    - _Connect to Notion account_
-    - Preferences
-      - Show Notion in menu bar > `off`
-      - Cookie settings > Disable `Analytics` and `Marketing`
-  - **Todoist**
-    - _Connect to Todoist account_
-    - Général
-      - Langue > `Français`
-    - Avancé
-      - Afficher Todoist dans la barre de menu > `off`
-    - Thème
-      - Synchroniser le thème > `on`
-      - Mode sombre automatique > `on`
-  - **Raindrop**
-    - _Connect to Raindrop account_
-  - **Google Drive**
-    - _Connect to Google Drive account_
-  - **Spotify**
-    - _Connect to Spotify account_
-    - Streaming quality > `Very High`
-    - Download quality > `Very High`
-    - Auto adjust quality > `on`
-    - Display short looping visuals > `off`
-    - Open Spotify automatically > `off`
-  - **Screaming Frog SEO**
-    - Set database folder
-  - **Android Studio**
-  - **XCodes**
-  - **Bruno**
-  - **Table Plus**
-  - **CameraController**
-  - **ImageOptim**
-  - **TestFlight**
-  - **VLC**
-  - **IPTVNator**
-  - **Transmission**
+- [Git and SSH](docs/git-and-ssh.md) covers work accounts, GitHub Enterprise, servers, agent changes, migration, and secret scanning.
+- [macOS preferences](docs/macos-preferences.md) lists optional system, app, and browser settings.
