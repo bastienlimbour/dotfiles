@@ -11,6 +11,7 @@
     "*.conf.tmpl": "properties",
     "**/dot_config/git/config.tmpl": "properties",
     "**/dot_config/git/*identities/*.tmpl": "properties",
+    "**/dot_config/git/ignore": "properties",
     "**/*dot_ssh/*config.tmpl": "properties"
   }
 }
