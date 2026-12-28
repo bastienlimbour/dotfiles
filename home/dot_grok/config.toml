@@ -1,0 +1,7 @@
+[models]
+default = "composer-2.5"
+
+[ui]
+compact_mode = false
+sidebar_default_open = true
+turn_token_count = true
