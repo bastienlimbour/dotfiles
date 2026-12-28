@@ -8,7 +8,6 @@
     "auto": false,
     "buffer": 20000
   },
-  "instructions": ["~/.agents/rules/AGENTS.md"],
   "plugins": [],
   "permissions": [
     { "action": "question", "resource": "*", "effect": "deny" },
