@@ -1,0 +1,6 @@
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+
+[tui]
+screen_reader_detection_done = true
+recap_2026_seen = true
