@@ -1,5 +1,8 @@
 {
   "files.associations": {
+    "*.conf.tmpl": "properties",
+    "*.md.tmpl": "markdown",
+    "*.toml.tmpl": "toml",
     "*.sh.tmpl": "shellscript",
     "*.zsh.tmpl": "shellscript",
     "dot_zprofile.tmpl": "shellscript",
@@ -7,8 +10,6 @@
     "dot_zshrc.tmpl": "shellscript",
     "**/.chezmoitemplates/script_prompt.tmpl": "shellscript",
     "Brewfile.tmpl": "ruby",
-    "*.toml.tmpl": "toml",
-    "*.conf.tmpl": "properties",
     "**/dot_config/git/config.tmpl": "properties",
     "**/dot_config/git/*identities/*.tmpl": "properties",
     "**/dot_config/git/ignore": "properties",
